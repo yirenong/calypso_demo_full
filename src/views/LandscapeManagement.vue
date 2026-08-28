@@ -47,6 +47,7 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue'
+import Swal from 'sweetalert2'
 
 const blocks = Array.from({ length: 11 }, (_, i) => `Blk ${String.fromCharCode(65 + i)}`)
 const programs = ['Program A', 'Program B', 'Program C', 'Program D']
@@ -102,6 +103,15 @@ function applyMode() {
 function saveSchedule() {
   writeBlock({ mode: mode.value, schedule: { program: selectedProgram.value, days: [...selectedDays.value], zoneSelected: zoneSelected.value, activation: activation.value, slots: slots.map(slot => ({ ...slot })) } })
   saved.value = true
+  Swal.fire({
+    icon: 'success',
+    title: 'Schedule Saved!',
+    text: `The irrigation schedule for ${selectedBlock.value} was saved successfully.`,
+    confirmButtonText: 'Done',
+    confirmButtonColor: '#1682e8',
+    background: '#0f192d',
+    color: '#f8fafc'
+  })
 }
 function reset() {
   const store = readStore()
