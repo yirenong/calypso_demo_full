@@ -54,7 +54,7 @@ const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
 const minutes = ['00', '15', '30', '45']
 const storageKey = 'landscape-demo-settings-v1'
-const selectedBlock = ref('Blk E')
+const selectedBlock = ref('Blk A')
 const mode = ref('OFF')
 const pendingMode = ref('OFF')
 const showStepTwo = ref(false)

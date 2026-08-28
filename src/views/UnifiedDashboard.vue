@@ -3853,6 +3853,29 @@ watch([wasteFromISO, wasteToISO], () => { if (isWasteRangeValid.value) { loadWas
     padding: 12px;
     min-width: 0;
     /* prevent chart overflow */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Keep the compact chart launchers aligned to the bottom of each panel. */
+.column > .chart-card {
+    margin-top: auto;
+}
+
+.column > .chart-module {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.column > .chart-module :deep(.charts-grid) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.column > .chart-module :deep(.chart-card) {
+    margin-top: auto;
 }
 
 /* =========================
