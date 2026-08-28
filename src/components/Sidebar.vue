@@ -1,269 +1,38 @@
 <template>
-    <aside :class="['app-sidebar', { collapsed }]">
-        <div class="logo-section">
-            <img src="../assets/cavill_logo2.png" alt="Logo" class="logo" />
-        </div>
+  <aside :class="['app-sidebar', { collapsed }]">
+    <button class="close-btn" aria-label="Close menu" @click="$emit('toggle-sidebar')">&times;</button>
 
-        <!-- Close button on mobile only -->
-        <button class="close-btn" @click="$emit('toggle-sidebar')">&times;</button>
+    <div class="brand">
+      <img src="../assets/ITE_LOGO.png" alt="ITE">
+    </div>
 
-        <nav>
-            <div class="menu-section">
-                <span class="menu-title">MENU</span>
-                <ul class="menu">
-                    <li>
-                        <router-link to="/" class="menu-link">
-                            <i class="fas fa-home"></i>
-                            <span class="link-text">Dashboard</span>
-                        </router-link>
-                    </li>
-                </ul>
-            </div>
+    <nav>
+      <section>
+        <span class="menu-title">MENU</span>
+        <router-link to="/" class="menu-link"><i class="fas fa-home" /><span>Dashboard</span></router-link>
+      </section>
 
-            <div class="menu-section">
-                <span class="menu-title">MANAGEMENT</span>
-                <ul class="menu">
-                    <li>
-                        <router-link to="/energy-management" class="menu-link">
-                            <i class="fas fa-bolt"></i>
-                            <span class="link-text">Energy Management</span>
-                        </router-link>
-                    </li>
-                    <li>
-                        <router-link to="/water-management" class="menu-link">
-                            <i class="fas fa-tint"></i>
-                            <span class="link-text">Water Management</span>
-                        </router-link>
-                    </li>
-                    <li>
-                        <router-link to="/waste-management" class="menu-link">
-                            <i class="fas fa-recycle"></i>
-                            <span class="link-text">Waste Management</span>
-                        </router-link>
-                    </li>
-                    <li>
-                        <router-link to="/tenant-management" class="menu-link">
-                            <i class="fas fa-person"></i>
-                            <span class="link-text">Tenant Management</span>
-                        </router-link>
-                    </li>
-                    <li>
-                        <router-link to="/landscape-management" class="menu-link">
-                            <i class="fas fa-leaf"></i>
-                            <span class="link-text">Landscape Management</span>
-                        </router-link>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-
-        <!-- ✅ Bottom Logo (icon persists when collapsed) -->
-        <div class="bottom-logo">
-            <img src="../assets/cavill_logo.png" alt="Cavill Logo" />
-        </div>
-    </aside>
+      <section>
+        <span class="menu-title">MANAGEMENT</span>
+        <router-link to="/building-management" class="menu-link"><i class="fas fa-building" /><span>Real-Time Metrics</span></router-link>
+        <router-link to="/energy-management" class="menu-link"><i class="fas fa-bolt" /><span>Energy Management</span></router-link>
+        <router-link to="/water-management" class="menu-link"><i class="fas fa-droplet" /><span>Water Management</span></router-link>
+        <router-link to="/waste-management" class="menu-link"><i class="fas fa-recycle" /><span>Waste Management</span></router-link>
+        <router-link to="/tenant-management" class="menu-link"><i class="fas fa-person" /><span>Tenant Management</span></router-link>
+        <router-link to="/landscape-management" class="menu-link"><i class="fas fa-leaf" /><span>Landscape Management</span></router-link>
+      </section>
+    </nav>
+  </aside>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-
 defineProps({ collapsed: Boolean })
-
-const role = ref(localStorage.getItem('auth_role') || 'user')
-const isAdmin = computed(() => role.value === 'admin')
-
-function syncRole() {
-    role.value = localStorage.getItem('auth_role') || 'user'
-}
-
-onMounted(() => {
-    window.addEventListener('storage', syncRole)
-    window.addEventListener('auth-changed', syncRole)
-})
-
-onBeforeUnmount(() => {
-    window.removeEventListener('storage', syncRole)
-    window.removeEventListener('auth-changed', syncRole)
-})
+defineEmits(['toggle-sidebar'])
 </script>
 
 <style scoped>
-.app-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    width: 240px;
-    background: var(--sidebar-bg-color);
-    color: var(--sidebar-text-color);
-    padding: 24px 0 0;
-    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
-    transition: width 0.3s, transform 0.3s;
-    overflow: hidden;
-}
-
-.app-sidebar.collapsed {
-    width: 76px;
-}
-
-nav {
-    padding: 0 14px;
-}
-
-/* Hide text/titles when collapsed (desktop only) */
-@media (min-width: 769px) {
-
-    .app-sidebar.collapsed .link-text,
-    .app-sidebar.collapsed .menu-title {
-        display: none;
-    }
-}
-
-/* Menu layout */
-.menu-section {
-    margin-bottom: 32px;
-}
-
-.menu-title {
-    display: block;
-    padding: 0 6px;
-    margin-bottom: 8px;
-}
-
-.menu li {
-    margin: 8px 0;
-}
-
-.menu-link {
-    display: flex;
-    align-items: center;
-    padding: 12px 14px;
-    color: inherit;
-    text-decoration: none;
-    border-radius: 4px;
-    transition: background 0.2s;
-}
-
-.menu-link i {
-    margin-right: 12px;
-    font-size: 16px;
-}
-
-.menu-link:hover {
-    background: var(--sidebar-hover-color);
-}
-
-.router-link-active {
-    background: var(--sidebar-hover-color);
-    border-left: 4px solid var(--header-icon-hover-color);
-    padding-left: 10px;
-}
-
-/* Logo */
-.logo-section {
-    text-align: center;
-    margin-bottom: 32px;
-}
-
-.logo {
-    height: 80px;
-    max-width: calc(100% - 24px);
-    object-fit: contain;
-}
-
-/* Center icons when collapsed */
-.app-sidebar.collapsed .menu-link {
-    justify-content: center;
-    padding: 12px 0;
-}
-
-.app-sidebar.collapsed nav {
-    padding: 0 8px;
-}
-
-/* Bottom logo */
-.bottom-logo {
-    position: absolute;
-    bottom: 16px;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    transition: all 0.3s;
-}
-
-.bottom-logo img {
-    height: 55px;
-    transition: transform 0.3s, max-width 0.3s;
-}
-
-/* ✅ Shrink logo into icon when collapsed (desktop) */
-@media (min-width: 769px) {
-    .app-sidebar.collapsed .bottom-logo img {
-        max-width: 55px;
-    }
-}
-
-/* Close button (mobile only) */
-.close-btn {
-    display: none;
-}
-
-@media (max-width: 900px) {
-    .app-sidebar {
-        transform: translateX(-100%);
-        width: 0;
-        z-index: 1000;
-        max-width: 320px;
-    }
-
-    .app-sidebar.collapsed {
-        transform: translateX(0);
-        width: min(82vw, 320px);
-    }
-
-    .close-btn {
-        display: block;
-        position: absolute;
-        top: 12px;
-        right: 12px;
-        background: none;
-        border: none;
-        font-size: 24px;
-        cursor: pointer;
-    }
-
-    /* Always show text on mobile */
-    .link-text,
-    .menu-title {
-        display: block !important;
-    }
-
-    .app-sidebar.collapsed .menu-link {
-        justify-content: left;
-        padding: 16px 16px;
-    }
-
-    nav {
-        padding: 0 18px;
-    }
-}
-
-@media (max-width: 520px) {
-    .app-sidebar.collapsed {
-        width: 100vw;
-        max-width: none;
-    }
-
-    .bottom-logo {
-        position: static;
-        margin-top: 24px;
-        padding-bottom: 16px;
-    }
-
-    .app-sidebar {
-        overflow-y: auto;
-    }
-}
+.app-sidebar{position:fixed;inset:0 auto 0 0;z-index:1000;width:240px;overflow:hidden;background:#1d293d;color:#d4d9e2;border-top:1px solid #8d96a5;box-shadow:3px 0 12px rgba(0,0,0,.22);transition:width .3s,transform .3s}.brand{height:126px;padding-top:16px;display:flex;flex-direction:column;align-items:center;gap:31px}.brand img{width:38px;height:38px;object-fit:contain}.brand strong{align-self:flex-start;white-space:nowrap;font-size:12px;font-weight:700}nav{padding-top:0}nav section{margin-bottom:26px}.menu-title{display:block;margin-bottom:8px;font-size:12px;color:#cbd2dd}.menu-link{height:39px;padding:0 9px 0 3px;display:flex;align-items:center;gap:10px;color:#d4d9e2;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap;border-radius:0 3px 3px 0}.menu-link i{width:12px;text-align:center;font-size:12px}.menu-link:hover{background:#293750}.menu-link.router-link-exact-active,.menu-link.router-link-active{background:#33425f;color:#fff}.close-btn{display:none}.app-sidebar.collapsed{width:76px}.app-sidebar.collapsed .brand strong,.app-sidebar.collapsed .menu-title,.app-sidebar.collapsed .menu-link span{display:none}.app-sidebar.collapsed .brand{height:88px;gap:0}.app-sidebar.collapsed .menu-link{justify-content:center;padding:0}.app-sidebar.collapsed .menu-link i{font-size:16px;width:auto}
+@media(max-width:900px){.app-sidebar{width:0;transform:translateX(-100%)}.app-sidebar.collapsed{width:min(82vw,320px);transform:translateX(0)}.app-sidebar.collapsed .brand{height:126px;gap:31px}.app-sidebar.collapsed .brand strong,.app-sidebar.collapsed .menu-title,.app-sidebar.collapsed .menu-link span{display:block}.app-sidebar.collapsed .menu-link{justify-content:flex-start;padding:0 12px}.app-sidebar.collapsed .menu-link i{width:16px;font-size:13px}.close-btn{display:block;position:absolute;right:12px;top:8px;border:0;background:transparent;color:#fff;font-size:25px}}
+.brand{height:82px;padding-top:16px;gap:0;justify-content:flex-start}
+.app-sidebar.collapsed .brand{height:82px}
 </style>

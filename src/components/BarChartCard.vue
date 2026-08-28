@@ -1,5 +1,7 @@
 <template>
-    <canvas ref="canvas"></canvas>
+    <div class="bar-chart-plain">
+        <canvas ref="canvas"></canvas>
+    </div>
 </template>
 
 <script setup>
@@ -50,7 +52,15 @@ onBeforeUnmount(() => { if (chart) chart.destroy() })
 </script>
 
 <style scoped>
+.bar-chart-plain {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
 canvas {
+    display: block;
     width: 100%;
     height: 100%;
 }

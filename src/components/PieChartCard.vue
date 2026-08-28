@@ -70,7 +70,7 @@ watch(
 </script>
 
 <template>
-    <div class="pie-chart-card" style="width:100%; height:100%">
+    <div class="pie-chart-card">
         <canvas ref="canvasRef"></canvas>
     </div>
 </template>
@@ -78,5 +78,14 @@ watch(
 <style scoped>
 .pie-chart-card {
     position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 </style>

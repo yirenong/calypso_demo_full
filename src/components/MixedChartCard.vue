@@ -1,5 +1,5 @@
 <template>
-    <div style="height:100%;width:100%">
+    <div class="mixed-chart-plain">
         <canvas ref="cv"></canvas>
     </div>
 </template>
@@ -36,3 +36,18 @@ watch(() => props.options, make, { deep: true })
 onMounted(make)
 onBeforeUnmount(() => chart && chart.destroy())
 </script>
+
+<style scoped>
+.mixed-chart-plain {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+</style>
