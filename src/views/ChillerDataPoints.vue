@@ -332,6 +332,8 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, reactive, computed, onMounted, watchEffect } from 'vue'
 import { useMqtt } from '../composables/useMqtt'
 
@@ -340,17 +342,17 @@ const { ensureConnected, mqttConnected, live } = useMqtt()
 ensureConnected()
 
 /* ===== Preferences for auto-select ===== */
-const PREFERRED_LEVELS = ['L1', 'LEVEL 1', 'L01']
-const PREFERRED_DEVICE_NAMES = ['Chiller_ITE_1210_1210']
-const PREFERRED_DEVICE_CONTAINS = ['chiller_ite_1210_1210', 'chiller', '1210']
+const PREFERRED_LEVELS = getPageData("src/views/ChillerDataPoints.vue", "PREFERRED_LEVELS")
+const PREFERRED_DEVICE_NAMES = getPageData("src/views/ChillerDataPoints.vue", "PREFERRED_DEVICE_NAMES")
+const PREFERRED_DEVICE_CONTAINS = getPageData("src/views/ChillerDataPoints.vue", "PREFERRED_DEVICE_CONTAINS")
 
 /* ===== Load HQ from /itecc_building.json ===== */
-const dataLoaded = ref(false)
-const hqFound = ref(false)
-const autoSelectedInfo = ref('')
+const dataLoaded = ref(getPageData("src/views/ChillerDataPoints.vue", "dataLoaded"))
+const hqFound = ref(getPageData("src/views/ChillerDataPoints.vue", "hqFound"))
+const autoSelectedInfo = ref(getPageData("src/views/ChillerDataPoints.vue", "autoSelectedInfo"))
 
 /** devicesByLevel: { "ROOF": [ { name, base_name, device_id, type, key }, ... ], ... } */
-const devicesByLevel = reactive({})
+const devicesByLevel = reactive(getPageData("src/views/ChillerDataPoints.vue", "devicesByLevel"))
 
 async function loadHqCatalog() {
     try {
@@ -410,8 +412,8 @@ function findHqLevels(json) {
 }
 
 /* ===== Auto-select logic ===== */
-const activeLevel = ref(null)
-const activeDeviceKey = ref(null)
+const activeLevel = ref(getPageData("src/views/ChillerDataPoints.vue", "activeLevel"))
+const activeDeviceKey = ref(getPageData("src/views/ChillerDataPoints.vue", "activeDeviceKey"))
 
 const levelNames = computed(() => Object.keys(devicesByLevel).sort())
 const devicesAtLevel = computed(() => devicesByLevel[activeLevel.value] || [])
@@ -457,9 +459,9 @@ function selectLevel(lvl) { activeLevel.value = lvl; activeDeviceKey.value = nul
 function selectDevice(key) { activeDeviceKey.value = key }
 
 /* ===== Device tables from live.bms.data ===== */
-const rowsAI = ref([]), rowsAO = ref([]), rowsAV = ref([])
-const rowsBI = ref([]), rowsBO = ref([])
-const rowsMSI = ref([]), rowsMSO = ref([]), rowsMSV = ref([])
+const rowsAI = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsAI")), rowsAO = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsAO")), rowsAV = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsAV"))
+const rowsBI = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsBI")), rowsBO = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsBO"))
+const rowsMSI = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsMSI")), rowsMSO = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsMSO")), rowsMSV = ref(getPageData("src/views/ChillerDataPoints.vue", "rowsMSV"))
 
 const deviceNode = computed(() => {
     const key = activeDeviceKey.value
@@ -500,7 +502,7 @@ function groupFromObjectName(objectName = '') {
     if (m) return `Ch${m[0]}`
     return 'Others'
 }
-const GROUP_ORDER = ['Ch1', 'Ch2', 'Ch3', 'Ch4', 'Ch5', 'Chemical', 'WS', 'HDR', 'AC', 'Others']
+const GROUP_ORDER = getPageData("src/views/ChillerDataPoints.vue", "GROUP_ORDER")
 const isTotalName = (name) => /total/i.test(String(name || ''))
 const typeShort = (t) => ({
     analogInput: 'AI', analogOutput: 'AO', analogValue: 'AV',

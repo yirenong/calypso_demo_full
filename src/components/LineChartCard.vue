@@ -14,7 +14,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { Chart, registerables } from 'chart.js'
 import WidgetCard from './WidgetCard.vue'
 
@@ -29,6 +29,8 @@ const props = defineProps({
 const canvas = ref(null)
 let chartInstance = null
 const hasChrome = computed(() => props.title.trim().length > 0)
+
+onBeforeUnmount(() => chartInstance?.destroy())
 
 onMounted(() => {
     if (canvas.value && props.chartData && props.chartData.labels) {
@@ -45,6 +47,12 @@ watch(() => props.chartData, (newData) => {
         chartInstance.data = newData
         chartInstance.update()
     }
+}, { deep: true })
+
+watch(() => props.options, (options) => {
+    if (!chartInstance) return
+    chartInstance.options = options
+    chartInstance.update()
 }, { deep: true })
 </script>
 

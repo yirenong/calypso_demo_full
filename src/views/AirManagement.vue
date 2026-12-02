@@ -60,7 +60,9 @@
                             <button class="chip active">1D</button>
                         </div>
                     </div>
-                    <LineChartCard :title="' '" :chartData="chartKW.chartData" :options="chartKW.options" />
+                    <div class="air-chart-viewport">
+                        <LineChartCard :title="' '" :chartData="chartKW.chartData" :options="chartKW.options" />
+                    </div>
                 </div>
 
                 <!-- Latest key metrics -->
@@ -96,7 +98,9 @@
                             <button class="chip active">1D</button>
                         </div>
                     </div>
-                    <LineChartCard :title="' '" :chartData="chartEff.chartData" :options="chartEff.options" />
+                    <div class="air-chart-viewport">
+                        <LineChartCard :title="' '" :chartData="chartEff.chartData" :options="chartEff.options" />
+                    </div>
                 </div>
             </div>
         </section>
@@ -115,6 +119,8 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, watch, computed, onMounted, onActivated } from 'vue'
 import LineChartCard from '../components/LineChartCard.vue'
 import { useMqtt } from '../composables/useMqtt'
@@ -127,18 +133,14 @@ onMounted(() => ensureConnected())
 onActivated(() => ensureConnected())
 
 /* Tabs / Campus (cosmetic) */
-const currentTab = ref('overview')
-const campusTabs = [
-    'ITE CC & HQ', 'Block A Auditorium', 'Block A Admin',
-    'Block B', 'Block C', 'Block D', 'Block E',
-    'Block F', 'Block G', 'Block H', 'Block J', 'Block K'
-]
+const currentTab = ref(getPageData("src/views/AirManagement.vue", "currentTab"))
+const campusTabs = getPageData("src/views/AirManagement.vue", "campusTabs")
 const currentSubTab = ref(campusTabs[0])
 watch(currentTab, t => { if (t !== 'download') currentSubTab.value = campusTabs[0] })
 
 /* Period toggle */
-const period = ref('business') // 'business' | 'afterhours'
-const historyCount = 48
+const period = ref(getPageData("src/views/AirManagement.vue", "period")) // 'business' | 'afterhours'
+const historyCount = getPageData("src/views/AirManagement.vue", "historyCount")
 
 /* Access hourly airside */
 const bucket = computed(() => getHourly('airside', period.value) || { latest: null, slot: [] })
@@ -500,6 +502,17 @@ function downloadCSV() {
     background: #1e2a47;
     border-radius: 8px;
     padding: 8px;
+}
+
+/* Chart.js needs a bounded parent when maintainAspectRatio is false.
+   Keep the chart height independent of its canvas and the adjacent table. */
+.air-chart-viewport {
+    position: relative;
+    width: 100%;
+    height: clamp(240px, 32vh, 340px);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .ov-card-head {

@@ -35,6 +35,8 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { computed, ref, onMounted, onActivated, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import LineChartCard from '../components/LineChartCard.vue'
@@ -83,7 +85,7 @@ const titleText = computed(() => {
     return parts.join(' ')
 })
 
-const period = ref('1D')
+const period = ref(getPageData("src/views/TrendPoint.vue", "period"))
 
 function isInPeriod(tsISO, p) {
     if (!tsISO) return false

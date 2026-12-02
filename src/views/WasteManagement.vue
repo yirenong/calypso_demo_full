@@ -407,15 +407,17 @@
 
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, reactive, computed, onMounted } from 'vue'
 import LineChartCard from '../components/LineChartCard.vue'
 
 /* ------------------- Endpoints ------------------- */
-const BASE = 'http://localhost:8083'
+const BASE = getPageData("src/views/WasteManagement.vue", "BASE")
 const WASTE = `${BASE}/waste`
 
 /* ------------------- View Tab ------------------- */
-const viewTab = ref('Dashboard')
+const viewTab = ref(getPageData("src/views/WasteManagement.vue", "viewTab"))
 function switchTab(tab) {
     viewTab.value = tab
     // We always keep entries fresh since Dashboard uses them too
@@ -444,10 +446,10 @@ function ymToDisplay(ym) {
 }
 
 /* ------------------- Entries (GET/POST/PUT/DELETE on /waste) ------------------- */
-const entries = ref([])
-const entriesLoading = ref(false)
-const entriesError = ref(null)
-const deletingId = ref(null)
+const entries = ref(getPageData("src/views/WasteManagement.vue", "entries"))
+const entriesLoading = ref(getPageData("src/views/WasteManagement.vue", "entriesLoading"))
+const entriesError = ref(getPageData("src/views/WasteManagement.vue", "entriesError"))
+const deletingId = ref(getPageData("src/views/WasteManagement.vue", "deletingId"))
 
 /** GET /waste */
 async function fetchWasteRows() {
@@ -482,15 +484,8 @@ async function loadEntries() {
 }
 
 /** POST /waste */
-const form = reactive({
-    entry_date: '',
-    general_kg: null,
-    recycled_kg: null,
-    food_kg: null,
-    population: null,
-    working_days: null
-})
-const saving = ref(false)
+const form = reactive(getPageData("src/views/WasteManagement.vue", "form"))
+const saving = ref(getPageData("src/views/WasteManagement.vue", "saving"))
 
 async function submitWaste() {
     if (!form.entry_date) return
@@ -537,17 +532,10 @@ async function submitWaste() {
 }
 
 /* ------------------- Edit modal (PUT /waste/{id}) ------------------- */
-const showEditModal = ref(false)
-const editingRow = ref(null)
-const editForm = reactive({
-    entry_date: '',
-    general_kg: null,
-    recycled_kg: null,
-    food_kg: null,
-    population: null,
-    working_days: null
-})
-const savingEdit = ref(false)
+const showEditModal = ref(getPageData("src/views/WasteManagement.vue", "showEditModal"))
+const editingRow = ref(getPageData("src/views/WasteManagement.vue", "editingRow"))
+const editForm = reactive(getPageData("src/views/WasteManagement.vue", "editForm"))
+const savingEdit = ref(getPageData("src/views/WasteManagement.vue", "savingEdit"))
 
 function openEditModal(row) {
     if (!row?._hasId) return
@@ -621,8 +609,8 @@ async function saveEditModal() {
 }
 
 /* ------------------- Delete modal (DELETE /waste/{id}) ------------------- */
-const showDeleteModal = ref(false)
-const deleteTarget = ref(null)
+const showDeleteModal = ref(getPageData("src/views/WasteManagement.vue", "showDeleteModal"))
+const deleteTarget = ref(getPageData("src/views/WasteManagement.vue", "deleteTarget"))
 
 function openDeleteModal(row) {
     if (!row?._hasId) return
@@ -664,7 +652,7 @@ async function deleteWaste(id) {
 }
 
 /* ------------------- Dashboard (computed from /waste rows) ------------------- */
-const BAI = 24753 // Person/Day (keep your constant)
+const BAI = getPageData("src/views/WasteManagement.vue", "BAI") // Person/Day (keep your constant)
 
 const latestRow = computed(() => {
     if (!entries.value.length) return null
@@ -744,11 +732,7 @@ const avgSummary = computed(() => {
 })
 
 /* ------------------- Chart (Jan -> latest) ------------------- */
-const MONTH_LABELS_SHORT = {
-    '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr',
-    '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug',
-    '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dec'
-}
+const MONTH_LABELS_SHORT = getPageData("src/views/WasteManagement.vue", "MONTH_LABELS_SHORT")
 
 const wdiChartData = computed(() => {
     const rows = rowsJanToLatest.value
@@ -780,19 +764,7 @@ const wdiChartData = computed(() => {
     }
 })
 
-const trendChartOpts = {
-    responsive: true,
-    maintainAspectRatio: false,
-    layout: { padding: { top: 8, right: 8, bottom: 40, left: 8 } },
-    scales: {
-        x: { type: 'category', ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,.15)' } },
-        y: { beginAtZero: true, ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,.15)' } }
-    },
-    plugins: {
-        legend: { position: 'top', labels: { color: '#cbd5e1' } },
-        tooltip: { mode: 'index', intersect: false }
-    }
-}
+const trendChartOpts = getPageData("src/views/WasteManagement.vue", "trendChartOpts")
 
 /* ------------------- Download Excel (CSV) ------------------- */
 function downloadExcel() {

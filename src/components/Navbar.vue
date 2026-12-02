@@ -1,28 +1,30 @@
 <template>
     <header :class="['app-header', { collapsed }]">
-        <button class="hamburger-menu" @click="$emit('toggle-sidebar')">
+        <button class="hamburger-menu" aria-label="Toggle navigation" aria-controls="workspace-navigation" @click="$emit('toggle-sidebar')">
             <i class="fas fa-bars"></i>
         </button>
-        <div class="flex-spacer"></div>
+        <div class="header-context"><span>Workspace</span><span class="context-divider">/</span><strong>{{ pageTitle }}</strong></div><div class="flex-spacer"></div>
 
         <div class="header-right">
+            <span class="demo-label">DEMO WORKSPACE</span>
             <!-- Fullscreen -->
-            <button class="header-icon" @click="toggleFullScreen">
+            <button class="header-icon" aria-label="Toggle fullscreen" title="Toggle fullscreen" @click="toggleFullScreen">
                 <i class="fas fa-expand"></i>
             </button>
 
             <!-- Theme switch -->
-            <button class="header-icon" @click="toggleTheme">
+            <button class="header-icon" :aria-label="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'" :title="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'" @click="toggleTheme">
                 <i :class="isDarkMode ? 'fas fa-sun' : 'fas fa-moon'"></i>
             </button>
 
             <!-- User menu -->
             <div class="user-menu-wrapper">
-                <button class="header-icon user-icon" @click="toggleUserMenu">
+                <button class="header-icon user-icon" aria-label="Account menu" :aria-expanded="String(showUserMenu)" @click="toggleUserMenu" @keydown.esc="showUserMenu = false">
                     <i class="fas fa-user"></i>
                 </button>
 
                 <div v-if="showUserMenu" class="user-menu">
+                    <p class="account-label">{{ username }}<small>{{ role }} account</small></p>
                     <button class="logout-btn" @click="logout">Logout</button>
                 </div>
             </div>
@@ -31,24 +33,30 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
 const props = defineProps({ collapsed: Boolean })
-const isDarkMode = ref(true)
+const isDarkMode = ref(localStorage.getItem('calypso-theme') !== 'light')
 const showUserMenu = ref(false)
 const router = useRouter()
+const route = useRoute()
+const username = localStorage.getItem('username') || 'User'
+const role = localStorage.getItem('auth_role') || 'user'
+const titles = { '/': 'Campus overview', '/energy-management': 'Energy management', '/water-management': 'Water management', '/building-management': 'Real-time metrics', '/building-management/trend': 'Point trends', '/air-management': 'Air management', '/chiller-management': 'Chiller plant', '/chiller-points': 'Chiller data points', '/waste-management': 'Waste & recycling', '/tenant-management': 'Tenants', '/landscape-management': 'Landscape' }
+const pageTitle = computed(() => titles[route.path] || 'Campus operations')
 
 function toggleTheme() {
     isDarkMode.value = !isDarkMode.value
     document.body.classList.toggle('dark-mode', isDarkMode.value)
+    localStorage.setItem('calypso-theme', isDarkMode.value ? 'dark' : 'light')
 }
 
 function toggleFullScreen() {
     if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen()
+        document.documentElement.requestFullscreen?.()?.catch(() => {})
     } else if (document.exitFullscreen) {
-        document.exitFullscreen()
+        document.exitFullscreen()?.catch(() => {})
     }
 }
 
@@ -124,7 +132,7 @@ function handleClickOutside(event) {
 }
 
 onMounted(() => {
-    document.body.classList.add('dark-mode')
+    document.body.classList.toggle('dark-mode', isDarkMode.value)
     document.addEventListener('click', handleClickOutside)
 })
 

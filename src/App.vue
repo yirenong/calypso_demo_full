@@ -1,29 +1,31 @@
 <template>
   <div id="app">
-    <!-- Sidebar listens for toggle-sidebar to open/close on mobile and desktop -->
-    <Sidebar :collapsed="isCollapsed" @toggle-sidebar="toggleSidebar" :inert="isLogin" />
-
-    <div class="main" :class="{ collapsed: isCollapsed }" :inert="isLogin">
-      <!-- Navbar also emits toggle-sidebar for hamburger -->
-      <Navbar :collapsed="isCollapsed" @toggle-sidebar="toggleSidebar" />
-
-      <!-- Main content area -->
-      <div class="view-container">
-        <router-view />
+    <template v-if="!isLogin">
+      <a class="skip-link" href="#main-content">Skip to content</a>
+      <Sidebar :collapsed="isCollapsed" @toggle-sidebar="toggleSidebar" />
+      <button v-if="isCollapsed" class="sidebar-backdrop" aria-label="Close navigation" @click="toggleSidebar" />
+      <div class="main" :class="{ collapsed: isCollapsed }">
+        <Navbar :collapsed="isCollapsed" @toggle-sidebar="toggleSidebar" />
+        <main id="main-content" class="view-container" tabindex="-1">
+          <section v-if="route.path === '/'" class="workspace-intro">
+            <div><p class="eyebrow">YOUR CAMPUS, CONNECTED</p><h1>Campus overview</h1><p>A clear view of your resources, spaces, and building performance.</p></div>
+            <span class="workspace-tag"><i class="fas fa-layer-group" aria-hidden="true" /> Operations workspace</span>
+          </section>
+          <router-view />
+          <footer class="workspace-footer"><span>CALYPSO <span class="footer-divider">/</span> Campus intelligence</span><span>Powered by Cavill</span></footer>
+        </main>
       </div>
-    </div>
-
-    <!-- Fullscreen overlay login; does not change layout underneath -->
-    <Login v-if="isLogin" class="login-overlay" />
+    </template>
+    <router-view v-else />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
 import Navbar from './components/Navbar.vue'
-import Login from './views/Login.vue' // <- your login view
+
 
 const isCollapsed = ref(false)
 function toggleSidebar() {
@@ -38,24 +40,26 @@ function hasToken() {
   return !!localStorage.getItem('auth_token')
 }
 
-// Keep overlay only on /login
+// The login route renders once, outside the authenticated workspace.
 const isLogin = computed(() => route.name === 'Login')
 
 // Redirect rules:
 // - If NO token and not already on Login -> go to Login (preserve intended path as ?redirect=...)
-// - If HAS token and on Login -> go to UnifiedDashboard
+// The router handles authenticated redirects when entering /login.
 function enforceAuth() {
   const authed = hasToken()
   if (!authed && route.name !== 'Login') {
     router.replace({ name: 'Login', query: { redirect: route.fullPath } })
-  } else if (authed && route.name === 'Login') {
-    router.replace({ name: 'UnifiedDashboard' })
   }
 }
 
 // Initial check
 onMounted(() => {
   enforceAuth()
+})
+
+watch(() => route.path, () => {
+  if (window.matchMedia('(max-width: 900px)').matches) isCollapsed.value = false
 })
 
 // Re-check on every navigation
@@ -66,10 +70,15 @@ watch(() => route.fullPath, () => {
 // Also react to login/logout happening in other tabs or programmatically:
 // - Login code should set auth_token and (optionally) dispatch 'auth-changed'
 // - Logout should remove it and dispatch too
-window.addEventListener('storage', (e) => {
-  if (e.key === 'auth_token') enforceAuth()
-})
+function onAuthStorage(e) {
+  if (e.key === 'auth_token' || e.key === null) enforceAuth()
+}
+window.addEventListener('storage', onAuthStorage)
 window.addEventListener('auth-changed', enforceAuth)
+onBeforeUnmount(() => {
+  window.removeEventListener('storage', onAuthStorage)
+  window.removeEventListener('auth-changed', enforceAuth)
+})
 </script>
 
 <style scoped>
@@ -118,19 +127,4 @@ window.addEventListener('auth-changed', enforceAuth)
   }
 }
 
-/* Fullscreen overlay for login; keeps underlying layout untouched */
-.login-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  background: #0b1220;
-  /* or rgba(0,0,0,.75) if you want to dim */
-}
-
-/* (Optional) Prevent pointer events to underlying content while login shows */
-[inert] {
-  pointer-events: none;
-}
 </style>

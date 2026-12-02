@@ -46,29 +46,27 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { computed, reactive, ref } from 'vue'
 import Swal from 'sweetalert2'
 
 const blocks = Array.from({ length: 11 }, (_, i) => `Blk ${String.fromCharCode(65 + i)}`)
-const programs = ['Program A', 'Program B', 'Program C', 'Program D']
-const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const programs = getPageData("src/views/LandscapeManagement.vue", "programs")
+const days = getPageData("src/views/LandscapeManagement.vue", "days")
 const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))
-const minutes = ['00', '15', '30', '45']
-const storageKey = 'landscape-demo-settings-v1'
-const selectedBlock = ref('Blk A')
-const mode = ref('OFF')
-const pendingMode = ref('OFF')
-const showStepTwo = ref(false)
-const selectedProgram = ref('Program A')
+const minutes = getPageData("src/views/LandscapeManagement.vue", "minutes")
+const storageKey = getPageData("src/views/LandscapeManagement.vue", "storageKey")
+const selectedBlock = ref(getPageData("src/views/LandscapeManagement.vue", "selectedBlock"))
+const mode = ref(getPageData("src/views/LandscapeManagement.vue", "mode"))
+const pendingMode = ref(getPageData("src/views/LandscapeManagement.vue", "pendingMode"))
+const showStepTwo = ref(getPageData("src/views/LandscapeManagement.vue", "showStepTwo"))
+const selectedProgram = ref(getPageData("src/views/LandscapeManagement.vue", "selectedProgram"))
 const selectedDays = ref([...days])
-const zoneSelected = ref(true)
-const activation = ref(10)
-const saved = ref(false)
-const slots = reactive([
-  { id: 1, active: true, hour: '08', minute: '00' }, { id: 2, active: true, hour: '20', minute: '00' },
-  { id: 3, active: false, hour: '00', minute: '00' }, { id: 4, active: false, hour: '00', minute: '00' },
-  { id: 5, active: false, hour: '00', minute: '00' }, { id: 6, active: false, hour: '00', minute: '00' }
-])
+const zoneSelected = ref(getPageData("src/views/LandscapeManagement.vue", "zoneSelected"))
+const activation = ref(getPageData("src/views/LandscapeManagement.vue", "activation"))
+const saved = ref(getPageData("src/views/LandscapeManagement.vue", "saved"))
+const slots = reactive(getPageData("src/views/LandscapeManagement.vue", "slots"))
 const activeCount = computed(() => slots.filter(s => s.active).length)
 const titleCase = value => value.charAt(0) + value.slice(1).toLowerCase()
 const defaultSlots = slots.map(slot => ({ ...slot }))

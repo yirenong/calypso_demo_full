@@ -3,12 +3,15 @@
         <!-- Header -->
         <div class="page-header">
             <h2 class="page-title">Energy Management</h2>
-            <nav class="breadcrumb">
-                <span>Cavill</span> &gt; <span>Management</span> &gt; <span>Energy Management</span>
-            </nav>
+            <div class="energy-header-actions">
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <span>Cavill</span> &gt; <span>Management</span> &gt; <span>Energy Management</span>
+                </nav>
+            </div>
         </div>
 
-        <!-- View Tabs + Download -->
+        <!-- View Tabs and primary export action -->
+        <div class="energy-view-toolbar">
         <div class="view-tab-nav">
             <button :class="{ active: viewTab === 'Dashboard' }" @click="viewTab = 'Dashboard'">Dashboard</button>
             <!-- New NEW: hide for plain users -->
@@ -17,13 +20,13 @@
             <button v-if="canSeeAdminViews" :class="{ active: viewTab === 'Faults' }"
                 @click="viewTab = 'Faults'">Faults</button>
 
-            <span class="tab-spacer"></span>
-            <!-- Replace the existing download button -->
-            <button class="icon-btn" @click="openDownloadModal" :disabled="exporting" aria-label="Download device list"
-                :title="exporting ? 'Preparing...' : 'Download device list'">
-                <i :class="['fas', exporting ? 'fa-spinner fa-spin' : 'fa-download']"></i>
-            </button>
+        </div>
 
+                <button class="energy-download-btn" @click="openDownloadModal" :disabled="exporting"
+                    :aria-busy="exporting" aria-haspopup="dialog">
+                    <i :class="['fas', exporting ? 'fa-spinner fa-spin' : 'fa-download']" aria-hidden="true"></i>
+                    <span>{{ exporting ? 'Preparing report…' : 'Report' }}</span>
+                </button>
         </div>
 
         <!-- ========================= DASHBOARD ========================= -->
@@ -644,6 +647,8 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, reactive, computed, onMounted, watch, onBeforeUnmount } from 'vue'
 
 import LineChartCard from '../components/LineChartCard.vue'
@@ -652,56 +657,56 @@ import * as XLSX from 'xlsx' // npm i xlsx
 import { getDate } from 'date-fns'
 
 /** Endpoints */
-const HIERARCHY_URL = 'http://127.0.0.1:8081/meta/hierarchy'
-const HOUR_URL = 'http://127.0.0.1:8081/power/block-level/hour'
-const DAY_URL = 'http://127.0.0.1:8081/power/block-level/day'
-const DEV_HOUR_URL = 'http://127.0.0.1:8081/power/device/hour'
-const DEV_DAY_URL = 'http://127.0.0.1:8081/power/device/day'
-const METER_HOUR_URL = 'http://127.0.0.1:8081/power/meter/hour?limit=10000&offset=0'
-const TREND_BASE_URL = 'http://127.0.0.1:8081/power/block-level/trend'
+const HIERARCHY_URL = getPageData("src/views/EnergyManagement.vue", "HIERARCHY_URL")
+const HOUR_URL = getPageData("src/views/EnergyManagement.vue", "HOUR_URL")
+const DAY_URL = getPageData("src/views/EnergyManagement.vue", "DAY_URL")
+const DEV_HOUR_URL = getPageData("src/views/EnergyManagement.vue", "DEV_HOUR_URL")
+const DEV_DAY_URL = getPageData("src/views/EnergyManagement.vue", "DEV_DAY_URL")
+const METER_HOUR_URL = getPageData("src/views/EnergyManagement.vue", "METER_HOUR_URL")
+const TREND_BASE_URL = getPageData("src/views/EnergyManagement.vue", "TREND_BASE_URL")
 
 // New blocks-level trend endpoint (no levels)
-const BLOCKS_TREND_URL = 'http://127.0.0.1:8081/power/blocks/trend'
+const BLOCKS_TREND_URL = getPageData("src/views/EnergyManagement.vue", "BLOCKS_TREND_URL")
 
 
 /* Airside endpoints */
-const AIR_BASE = 'http://127.0.0.1:8081/efficiency'
+const AIR_BASE = getPageData("src/views/EnergyManagement.vue", "AIR_BASE")
 const AIR_HOUR_URL = `${AIR_BASE}/hour`
 const AIR_DAY_URL = `${AIR_BASE}/day`
 const AIR_BIZ_URL = `${AIR_BASE}/day/business`
 const AIR_OFFPEAK_URL = `${AIR_BASE}/day/offpeak`
 
 /* TOP DEVICES    endpoint */
-const TOP_BASE_URL = 'http://127.0.0.1:8081/power/top'
+const TOP_BASE_URL = getPageData("src/views/EnergyManagement.vue", "TOP_BASE_URL")
 
 /* ========================= FAULTS ========================= */
-const FAULTS_URL = 'http://localhost:8084/faults/energy/active'
+const FAULTS_URL = getPageData("src/views/EnergyManagement.vue", "FAULTS_URL")
 
 /* ---- NEW: EUI + Waterside + Month/Annual totals ---- */
-const EUI_DENOMINATOR = 192820
+const EUI_DENOMINATOR = getPageData("src/views/EnergyManagement.vue", "EUI_DENOMINATOR")
 
 // Waterside endpoints (mirror Airside pattern; adjust if your API differs)
-const WATER_BASE = 'http://127.0.0.1:8081/efficiency/waterside'
+const WATER_BASE = getPageData("src/views/EnergyManagement.vue", "WATER_BASE")
 const WATER_HOUR_URL = `${WATER_BASE}/hour`
 const WATER_DAY_URL = `${WATER_BASE}/day`
 
-const waterMode = ref('hour')        // 'hour' | 'day'
-const waterLoading = ref(false)
-const waterError = ref(null)
-const waterNow = ref({ ts: null, kw_per_rt: null })
+const waterMode = ref(getPageData("src/views/EnergyManagement.vue", "waterMode"))        // 'hour' | 'day'
+const waterLoading = ref(getPageData("src/views/EnergyManagement.vue", "waterLoading"))
+const waterError = ref(getPageData("src/views/EnergyManagement.vue", "waterError"))
+const waterNow = ref(getPageData("src/views/EnergyManagement.vue", "waterNow"))
 
 /* =========================================================
    CHILLER   status/efficiency cards + TSE (kW/RT) combo
 ========================================================= */
-const CHILLER_POINTS_URL = 'http://localhost:8082/points/latest?limit=500&offset=0'
-const chillerLoading = ref(false), chillerError = ref(null), chillerPoints = ref([])
+const CHILLER_POINTS_URL = getPageData("src/views/EnergyManagement.vue", "CHILLER_POINTS_URL")
+const chillerLoading = ref(getPageData("src/views/EnergyManagement.vue", "chillerLoading")), chillerError = ref(getPageData("src/views/EnergyManagement.vue", "chillerError")), chillerPoints = ref(getPageData("src/views/EnergyManagement.vue", "chillerPoints"))
 
 /* Granularity & pickers */
-const trendGran = ref('H'); // 'H'|'D'|'W'|'M'|'Y'
+const trendGran = ref(getPageData("src/views/EnergyManagement.vue", "trendGran")); // 'H'|'D'|'W'|'M'|'Y'
 
 const trendDay = ref(new Date().toISOString().slice(0, 10)); // 'YYYY-MM-DD'
-const trendFromTime = ref('00:00');
-const trendToTime = ref('23:59'); // so 23:00 samples aren't clipped
+const trendFromTime = ref(getPageData("src/views/EnergyManagement.vue", "trendFromTime"));
+const trendToTime = ref(getPageData("src/views/EnergyManagement.vue", "trendToTime")); // so 23:00 samples aren't clipped
 
 
 const trendDayFrom = ref(trendDay.value);
@@ -717,43 +722,43 @@ const trendYearFrom = ref(trendYear.value - 1);
 const trendYearTo = ref(trendYear.value);
 
 // ---- Month/Year compare APIs ----
-const POWER_MONTH_URL = 'http://127.0.0.1:8081/power/block-level/month'
-const POWER_YEAR_URL = 'http://127.0.0.1:8081/power/block-level/year'
+const POWER_MONTH_URL = getPageData("src/views/EnergyManagement.vue", "POWER_MONTH_URL")
+const POWER_YEAR_URL = getPageData("src/views/EnergyManagement.vue", "POWER_YEAR_URL")
 
 // Download modal: date mode for hourly trend
 // const hourlyDateMode = ref('single') // 'single' | 'custom'
 // const hourlyExportStart = ref(new Date().toISOString().slice(0, 10))
 // const hourlyExportEnd = ref(new Date().toISOString().slice(0, 10))
 
-const TOP_BLOCKS_DAY_URL = 'http://127.0.0.1:8081/power/block/day/hour'
+const TOP_BLOCKS_DAY_URL = getPageData("src/views/EnergyManagement.vue", "TOP_BLOCKS_DAY_URL")
 
-const topBlocksRows = ref([]) // [{ rank, block, kwh }]
+const topBlocksRows = ref(getPageData("src/views/EnergyManagement.vue", "topBlocksRows")) // [{ rank, block, kwh }]
 
-const BLOCK_MONTH_URL = 'http://127.0.0.1:8081/power/block/month'
+const BLOCK_MONTH_URL = getPageData("src/views/EnergyManagement.vue", "BLOCK_MONTH_URL")
 
-const monthBlockLoading = ref(false)
-const monthBlockError = ref(null)
-const monthBlockPayload = ref({ window: 'month', date: null, rows: [], total_kwh: 0 })
-const dayKpiLoading = ref(false)
-const dayKpiError = ref(null)
-const dayKpiPayload = ref({ date: null, rows: [] })
+const monthBlockLoading = ref(getPageData("src/views/EnergyManagement.vue", "monthBlockLoading"))
+const monthBlockError = ref(getPageData("src/views/EnergyManagement.vue", "monthBlockError"))
+const monthBlockPayload = ref(getPageData("src/views/EnergyManagement.vue", "monthBlockPayload"))
+const dayKpiLoading = ref(getPageData("src/views/EnergyManagement.vue", "dayKpiLoading"))
+const dayKpiError = ref(getPageData("src/views/EnergyManagement.vue", "dayKpiError"))
+const dayKpiPayload = ref(getPageData("src/views/EnergyManagement.vue", "dayKpiPayload"))
 
 // Utility Power endpoints (new)
-const UTIL_DAY_URL = 'http://127.0.0.1:8081/power/block/day'
-const UTIL_MONTH_TOTAL_URL = 'http://127.0.0.1:8081/power/block/month/total'
+const UTIL_DAY_URL = getPageData("src/views/EnergyManagement.vue", "UTIL_DAY_URL")
+const UTIL_MONTH_TOTAL_URL = getPageData("src/views/EnergyManagement.vue", "UTIL_MONTH_TOTAL_URL")
 
-const utilDayKwh = ref(0)
-const utilMonthKwh = ref(0)
-const utilLoading = ref(false)
-const utilError = ref(null)
+const utilDayKwh = ref(getPageData("src/views/EnergyManagement.vue", "utilDayKwh"))
+const utilMonthKwh = ref(getPageData("src/views/EnergyManagement.vue", "utilMonthKwh"))
+const utilLoading = ref(getPageData("src/views/EnergyManagement.vue", "utilLoading"))
+const utilError = ref(getPageData("src/views/EnergyManagement.vue", "utilError"))
 
 // function findUtilityKwh(rows) {
 //     const hit = (rows || []).find(r => String(r?.block || '').trim().toLowerCase() === 'utility power')
 //     return Number(hit?.kwh || 0)
 // }
 
-const snapshotShowCumulative = ref(true)
-const snapshotShowUsage = ref(true)
+const snapshotShowCumulative = ref(getPageData("src/views/EnergyManagement.vue", "snapshotShowCumulative"))
+const snapshotShowUsage = ref(getPageData("src/views/EnergyManagement.vue", "snapshotShowUsage"))
 
 function csvCell(value) {
     if (value === null || value === undefined) return ''
@@ -938,9 +943,9 @@ function uiToBlocksTrendKey(tab) {
 }
 
 
-const monthPayload = ref(null)
-const monthLoading = ref(false)
-const monthError = ref(null)
+const monthPayload = ref(getPageData("src/views/EnergyManagement.vue", "monthPayload"))
+const monthLoading = ref(getPageData("src/views/EnergyManagement.vue", "monthLoading"))
+const monthError = ref(getPageData("src/views/EnergyManagement.vue", "monthError"))
 
 const currentYm = () => new Date().toISOString().slice(0, 7) // "YYYY-MM"
 
@@ -1030,32 +1035,10 @@ function uiToApiBlock(tab) {
 
 const monthRows = computed(() => Array.isArray(monthPayload.value?.rows) ? monthPayload.value.rows : [])
 
-const BLOCK_TABS = [
-    { ui: 'Block A', api: 'BLK A' },
-    { ui: 'Block B', api: 'BLK B' },
-    { ui: 'Block C', api: 'BLK C' },
-    { ui: 'Block D', api: 'BLK D' },
-    { ui: 'Block E', api: 'BLK E' },
-    { ui: 'Block F', api: 'BLK F' },
-    { ui: 'Block G', api: 'BLK G' },
-    { ui: 'Block H', api: 'BLK H' },
-    { ui: 'Block J', api: 'BLK J' },
-    { ui: 'Block K', api: 'BLK K' },
-]
+const BLOCK_TABS = getPageData("src/views/EnergyManagement.vue", "BLOCK_TABS")
 
 // UI tab name -> backend block name
-const TAB_TO_BLOCK = {
-    'Block A': 'BLK A',
-    'Block B': 'BLK B',
-    'Block C': 'BLK C',
-    'Block D': 'BLK D',
-    'Block E': 'BLK E',
-    'Block F': 'BLK F',
-    'Block G': 'BLK G',
-    'Block H': 'BLK H',
-    'Block J': 'BLK J',
-    'Block K': 'BLK K',
-}
+const TAB_TO_BLOCK = getPageData("src/views/EnergyManagement.vue", "TAB_TO_BLOCK")
 
 function tabToBackendBlock(tab) {
     return TAB_TO_BLOCK[tab] || tab
@@ -1082,10 +1065,10 @@ function extractSeriesByKey(trendPayload, keyName) {
 }
 
 /* TOP DEVICES    state + fetch + chart */
-const topWindow = ref('hour') // 'hour' | 'day'
-const topN = ref(5) // 5 | 10 | 15
-const topLoading = ref(false), topError = ref(null)
-const topPayload = ref({ window: 'hour', ts: null, date: null, rows: [] })
+const topWindow = ref(getPageData("src/views/EnergyManagement.vue", "topWindow")) // 'hour' | 'day'
+const topN = ref(getPageData("src/views/EnergyManagement.vue", "topN")) // 5 | 10 | 15
+const topLoading = ref(getPageData("src/views/EnergyManagement.vue", "topLoading")), topError = ref(getPageData("src/views/EnergyManagement.vue", "topError"))
+const topPayload = ref(getPageData("src/views/EnergyManagement.vue", "topPayload"))
 
 async function loadTopBlocksByDay(dateYmd) {
     topLoading.value = true
@@ -1254,14 +1237,14 @@ function periodWindowsForDay(period, anchorDate) {
 // --- EV Charging Room (Energy Node 1) ---
 // API: http://localhost:8086/api/range?deviceName=Energy%20Node%201&start=YYYY-MM-DD&end=YYYY-MM-DD
 
-const EV_API_BASE = 'http://localhost:8086/api/range'
+const EV_API_BASE = getPageData("src/views/EnergyManagement.vue", "EV_API_BASE")
 
-const evDayTotalPower = ref(0)
-const evMonthTotalPower = ref(0)
-const evLoading = ref(false)
-const evError = ref(null)
+const evDayTotalPower = ref(getPageData("src/views/EnergyManagement.vue", "evDayTotalPower"))
+const evMonthTotalPower = ref(getPageData("src/views/EnergyManagement.vue", "evMonthTotalPower"))
+const evLoading = ref(getPageData("src/views/EnergyManagement.vue", "evLoading"))
+const evError = ref(getPageData("src/views/EnergyManagement.vue", "evError"))
 
-const BLOCK_MONTH_TOTAL_URL = 'http://127.0.0.1:8081/power/block/month/total'
+const BLOCK_MONTH_TOTAL_URL = getPageData("src/views/EnergyManagement.vue", "BLOCK_MONTH_TOTAL_URL")
 
 async function fetchBlockMonthTotalRange(startYmd, endYmd) {
     const url = `${BLOCK_MONTH_TOTAL_URL}?start=${encodeURIComponent(startYmd)}&end=${encodeURIComponent(endYmd)}`
@@ -1457,10 +1440,10 @@ function buildMonthlyTotalsPivot(months, byMonth, allRowsForDict) {
     return out
 }
 
-const includeMonthlySummary = ref(true)
-const monthRangeOption = ref('this')
+const includeMonthlySummary = ref(getPageData("src/views/EnergyManagement.vue", "includeMonthlySummary"))
+const monthRangeOption = ref(getPageData("src/views/EnergyManagement.vue", "monthRangeOption"))
 
-const EXPORT_BLANKS_FOR_MISSING = false
+const EXPORT_BLANKS_FOR_MISSING = getPageData("src/views/EnergyManagement.vue", "EXPORT_BLANKS_FOR_MISSING")
 
 function ymd(d) {
     const y = d.getFullYear()
@@ -1538,7 +1521,7 @@ function todayMidnight() { const d = new Date(); d.setHours(0, 0, 0, 0); return 
 function tomorrowMidnight() { const d = todayMidnight(); d.setDate(d.getDate() + 1); return d; }
 
 // ---- Weekly debug switch + helper ----
-const DEBUG_WEEK = true;
+const DEBUG_WEEK = getPageData("src/views/EnergyManagement.vue", "DEBUG_WEEK");
 const dbgW = (...a) => { if (DEBUG_WEEK) console.log('%c[WEEK]', 'color:#10b981', ...a); };
 
 // Remember the user's last non-Overall scope so we can restore it
@@ -1687,7 +1670,7 @@ function applyGranularTrend() {
     applyTrend();                     // calls your loader and resets compare view
 }
 
-let trendAutoApplyTimer = null;
+let trendAutoApplyTimer = getPageData("src/views/EnergyManagement.vue", "trendAutoApplyTimer");
 function scheduleGranularTrendApply() {
     if (trendAutoApplyTimer) clearTimeout(trendAutoApplyTimer);
     trendAutoApplyTimer = setTimeout(() => {
@@ -1762,7 +1745,7 @@ async function refreshMonthDaysWithData() {
     monthDataDays.value = new Date().getDate()
 }
 
-const BLOCK_DAY_HOUR_URL = 'http://127.0.0.1:8081/power/block/day/hour'
+const BLOCK_DAY_HOUR_URL = getPageData("src/views/EnergyManagement.vue", "BLOCK_DAY_HOUR_URL")
 
 async function fetchBlockDayHourRange(startYmd, endYmd) {
     const url = `${BLOCK_DAY_HOUR_URL}?start=${encodeURIComponent(startYmd)}&end=${encodeURIComponent(endYmd)}`
@@ -2017,8 +2000,8 @@ async function loadWaterLatest() {
 watch(waterMode, loadWaterLatest)
 
 // Month/Annual totals via trend summation (selection-aware)
-const monthTotalKwh = ref(0)
-const annualTotalKwh = ref(0)
+const monthTotalKwh = ref(getPageData("src/views/EnergyManagement.vue", "monthTotalKwh"))
+const annualTotalKwh = ref(getPageData("src/views/EnergyManagement.vue", "annualTotalKwh"))
 
 function yearStartFn() { const d = new Date(); d.setMonth(0, 1); d.setHours(0, 0, 0, 0); return d }
 const monthStart = computed(() => monthStartFn())
@@ -2046,7 +2029,7 @@ async function sumTrendForSelectionRange(startDate, endDate) {
 // OLD: const tseNow = computed(() => Number(airNow.value.kw_per_rt || 0) + Number(waterNow.value.kw_per_rt || 0))
 const tseNow = computed(() => Number(airNow.value.kw_per_rt || 0) + Number(waterKwPerRt.value || 0))
 
-const monthDataDays = ref(0); // x
+const monthDataDays = ref(getPageData("src/views/EnergyManagement.vue", "monthDataDays")); // x
 
 function ymdLocal(date) {
     const y = date.getFullYear();
@@ -2093,7 +2076,7 @@ async function countMonthDataDays() {
 
 
 // NEW: year-scoped days-with-data
-const yearDataDays = ref(0)
+const yearDataDays = ref(getPageData("src/views/EnergyManagement.vue", "yearDataDays"))
 
 async function countDataDaysInRange(startDate, endDate) {
     const startIso = toISOsec(startDate), endIso = toISOsec(endDate)
@@ -2124,8 +2107,8 @@ async function countDataDaysInRange(startDate, endDate) {
 
 
 
-const euiNow = ref(0)
-const euiReady = ref(false) // gates recomputation so we don't recalc too early
+const euiNow = ref(getPageData("src/views/EnergyManagement.vue", "euiNow"))
+const euiReady = ref(getPageData("src/views/EnergyManagement.vue", "euiReady")) // gates recomputation so we don't recalc too early
 
 function daysInYear(y) {
     return ((y % 4 === 0) && (y % 100 !== 0)) || (y % 400 === 0) ? 366 : 365;
@@ -2156,7 +2139,7 @@ function objectNamesForPanel(panelName) {
 }
 
 // Track all target object_names we'll write thresholds to (derived from a panel)
-const eEditTargets = ref([])   // array of object_names for the panel
+const eEditTargets = ref(getPageData("src/views/EnergyManagement.vue", "eEditTargets"))   // array of object_names for the panel
 
 // Utility: does ANY object under this panel already have a threshold?
 function panelHasExistingThreshold(panelName) {
@@ -2165,11 +2148,11 @@ function panelHasExistingThreshold(panelName) {
 }
 
 
-const faults = ref([])
-const faultsLoading = ref(false)
-const faultsError = ref(null)
-const faultsPollSeconds = 30
-let faultsTimer = null
+const faults = ref(getPageData("src/views/EnergyManagement.vue", "faults"))
+const faultsLoading = ref(getPageData("src/views/EnergyManagement.vue", "faultsLoading"))
+const faultsError = ref(getPageData("src/views/EnergyManagement.vue", "faultsError"))
+const faultsPollSeconds = getPageData("src/views/EnergyManagement.vue", "faultsPollSeconds")
+let faultsTimer = getPageData("src/views/EnergyManagement.vue", "faultsTimer")
 
 async function loadFaults() {
     faultsLoading.value = true
@@ -2222,7 +2205,7 @@ function levelCompare(a, b) {
 }
 
 /* View tab */
-const viewTab = ref('Dashboard') // 'Dashboard' | 'Device List'
+const viewTab = ref(getPageData("src/views/EnergyManagement.vue", "viewTab")) // 'Dashboard' | 'Device List'
 
 /* Helpers / formatters */
 function fmtNum(n) { const v = Number(n); return Number.isFinite(v) ? v.toLocaleString() : '-' }
@@ -2257,13 +2240,13 @@ function fmtDate(d) { return d.toLocaleDateString(undefined, { year: 'numeric', 
 function clampSheetName(name) { return name.slice(0, 31) }
 
 /* Tabs state */
-const currentTab = ref('Overall')
-const currentLevel = ref('Overall')
+const currentTab = ref(getPageData("src/views/EnergyManagement.vue", "currentTab"))
+const currentLevel = ref(getPageData("src/views/EnergyManagement.vue", "currentLevel"))
 function selectBlock(b) { currentTab.value = b; currentLevel.value = 'Overall'; }
 function selectLevel(l) { currentLevel.value = l }
 
 /* Period segmented control */
-const periodMode = ref('business') // 'overall' | 'business' | 'offpeak1' | 'offpeak2'
+const periodMode = ref(getPageData("src/views/EnergyManagement.vue", "periodMode")) // 'overall' | 'business' | 'offpeak1' | 'offpeak2'
 
 function setPeriodMode(mode) {
     if (periodMode.value === mode) return   // nothing to do
@@ -2476,22 +2459,22 @@ function fmtTrendTooltip(idx) {
 
 
 /* Hierarchy */
-const hierLoading = ref(false), hierError = ref(null)
-const hierarchy = ref({ by_block_level: {}, by_panel: {} })
+const hierLoading = ref(getPageData("src/views/EnergyManagement.vue", "hierLoading")), hierError = ref(getPageData("src/views/EnergyManagement.vue", "hierError"))
+const hierarchy = ref(getPageData("src/views/EnergyManagement.vue", "hierarchy"))
 
 /* Power windows */
-const powerLoading = ref(false), powerError = ref(null)
-const hourPayload = ref({ window: 'hour', ts: null, rows: [], total_kwh: 0, total_kw: 0 })
-const dayPayload = ref({ window: 'day', date: null, rows: [], total_kwh: 0, total_kw: 0 })
-const devHourPayload = ref({ window: 'hour', ts: null, rows: [], total_kwh: 0, total_kw: 0 })
-const devDayPayload = ref({ window: 'day', date: null, rows: [], total_kwh: 0, total_kw: 0 })
-const meterHourPayload = ref({ window: 'hour', ts: null, rows: [] })
+const powerLoading = ref(getPageData("src/views/EnergyManagement.vue", "powerLoading")), powerError = ref(getPageData("src/views/EnergyManagement.vue", "powerError"))
+const hourPayload = ref(getPageData("src/views/EnergyManagement.vue", "hourPayload"))
+const dayPayload = ref(getPageData("src/views/EnergyManagement.vue", "dayPayload"))
+const devHourPayload = ref(getPageData("src/views/EnergyManagement.vue", "devHourPayload"))
+const devDayPayload = ref(getPageData("src/views/EnergyManagement.vue", "devDayPayload"))
+const meterHourPayload = ref(getPageData("src/views/EnergyManagement.vue", "meterHourPayload"))
 
 /* Trend */
-const trendStartLocal = ref('')
-const trendEndLocal = ref('')
-const trendLoading = ref(false), trendError = ref(null)
-const trendSeries = ref({ labels: [], data: [] })
+const trendStartLocal = ref(getPageData("src/views/EnergyManagement.vue", "trendStartLocal"))
+const trendEndLocal = ref(getPageData("src/views/EnergyManagement.vue", "trendEndLocal"))
+const trendLoading = ref(getPageData("src/views/EnergyManagement.vue", "trendLoading")), trendError = ref(getPageData("src/views/EnergyManagement.vue", "trendError"))
+const trendSeries = ref(getPageData("src/views/EnergyManagement.vue", "trendSeries"))
 const trendGranularityHint = computed(() => {
     if (trendGran.value === 'H') return 'Hourly data'
     if (trendGran.value === 'D') return 'Daily data'
@@ -2509,7 +2492,7 @@ const dateLabel = computed(() => {
 
 
 // === All-Blocks comparison view (selected day) ===
-const compareView = ref(false)        // false = time trend, true = per-block compare
+const compareView = ref(getPageData("src/views/EnergyManagement.vue", "compareView"))        // false = time trend, true = per-block compare
 
 function enterBlocksCompare(mode) {
     trendMode.value = mode === 'combo' ? 'combo' : 'line'
@@ -2524,9 +2507,9 @@ const resetToTimeTrend = () => { compareView.value = false }
 
 
 /* Airside KPI state */
-const airMode = ref('day') // was 'hour' | 'day'
-const airLoading = ref(false), airError = ref(null)
-const airNow = ref({ ts: null, kw_per_rt: null })
+const airMode = ref(getPageData("src/views/EnergyManagement.vue", "airMode")) // was 'hour' | 'day'
+const airLoading = ref(getPageData("src/views/EnergyManagement.vue", "airLoading")), airError = ref(getPageData("src/views/EnergyManagement.vue", "airError"))
+const airNow = ref(getPageData("src/views/EnergyManagement.vue", "airNow"))
 
 function toggleAirMode() {
     // no longer used, can be left or deleted
@@ -2612,8 +2595,8 @@ const levelTabs = computed(() => {
 })
 
 // Toggle for trend card: 'line' (line only) or 'combo' (bar + line overlay)
-const trendMode = ref('line');
-const energyChartType = ref('line');
+const trendMode = ref(getPageData("src/views/EnergyManagement.vue", "trendMode"));
+const energyChartType = ref(getPageData("src/views/EnergyManagement.vue", "energyChartType"));
 function toggleTrendMode() {
     trendMode.value = trendMode.value === 'line' ? 'combo' : 'line';
 }
@@ -2785,7 +2768,7 @@ async function fetchTrendForOne(block, level, startIso, endIso) {
 }
 
 // Build [labels=data blocks, data=total kWh] for the selected day
-const blocksCompare = ref({ labels: [], data: [] })
+const blocksCompare = ref(getPageData("src/views/EnergyManagement.vue", "blocksCompare"))
 
 function selectedDayISO() {
     // Use the date part of trendStartLocal as the selected day
@@ -2882,7 +2865,7 @@ function blockAllLevels(block) {
 }
 
 // Holds Month/Year comparison series when active; null otherwise
-const trendCompare = ref(null) // { labels, datasets:[{label,data},{label,data}] } | null
+const trendCompare = ref(getPageData("src/views/EnergyManagement.vue", "trendCompare")) // { labels, datasets:[{label,data},{label,data}] } | null
 
 // Bucket a payload list of hourly points into a Map keyed by ISO midnight (day) or by first-of-month ISO
 function bucketPoints(payloads, keyFn) {
@@ -3189,8 +3172,8 @@ const topRows = computed(() => {
 })
 
 // ----- Sorting for Top Devices table -----
-const topSortKey = ref('rank');      // 'rank' | 'name' | 'block' | 'level' | 'kwh'
-const topSortDir = ref('asc');       // 'asc' | 'desc'
+const topSortKey = ref(getPageData("src/views/EnergyManagement.vue", "topSortKey"));      // 'rank' | 'name' | 'block' | 'level' | 'kwh'
+const topSortDir = ref(getPageData("src/views/EnergyManagement.vue", "topSortDir"));       // 'asc' | 'desc'
 
 function sortByTop(key) {
     if (topSortKey.value === key) {
@@ -3292,7 +3275,7 @@ const topBarOptions = computed(() => ({
 }))
 
 /* ===== Export helpers (devices + trends) ===== */
-const exporting = ref(false)
+const exporting = ref(getPageData("src/views/EnergyManagement.vue", "exporting"))
 
 function asDash(v) {
     return (v === null || v === undefined || v === '' ||
@@ -3759,7 +3742,7 @@ async function downloadAllXLSX(opts = { devices: true, hourly: true, sevenDays: 
 
 
 /* Mount + refresh */
-let hourlyTimer = null
+let hourlyTimer = getPageData("src/views/EnergyManagement.vue", "hourlyTimer")
 onMounted(async () => {
     trendStartLocal.value = toLocalISO(startOfToday());
     trendEndLocal.value = toLocalISO(new Date());
@@ -3790,7 +3773,7 @@ onMounted(async () => {
 });
 
 
-const freezeEuiOnScopeChange = true;
+const freezeEuiOnScopeChange = getPageData("src/views/EnergyManagement.vue", "freezeEuiOnScopeChange");
 
 watch([currentTab, currentLevel], async () => {
     await refreshMonthTotal();
@@ -3825,11 +3808,11 @@ function scheduleHourlyReload() {
 }
 
 /* ================== Energy Thresholds (CRUD) ================== */
-const E_THRESHOLDS_URL = 'http://localhost:8084/thresholds/energy'
+const E_THRESHOLDS_URL = getPageData("src/views/EnergyManagement.vue", "E_THRESHOLDS_URL")
 
-const eThresholdsLoading = ref(false)
-const eThresholdsError = ref(null)
-const eThresholdsMap = ref({}) // { [object_name(panel)]: { object_name,min_value,max_value,enabled } }
+const eThresholdsLoading = ref(getPageData("src/views/EnergyManagement.vue", "eThresholdsLoading"))
+const eThresholdsError = ref(getPageData("src/views/EnergyManagement.vue", "eThresholdsError"))
+const eThresholdsMap = ref(getPageData("src/views/EnergyManagement.vue", "eThresholdsMap")) // { [object_name(panel)]: { object_name,min_value,max_value,enabled } }
 
 /** Load existing thresholds and index by object_name (== panel name) */
 async function loadEnergyThresholds() {
@@ -3856,13 +3839,13 @@ async function loadEnergyThresholds() {
 }
 
 /* --- modal state --- */
-const showEThresholdModal = ref(false)
-const eEditTag = ref('')     // panel name (object_name)
-const eEditMin = ref(0)
-const eEditMax = ref(0)
-const eEditEnabled = ref(true)
-const eSaving = ref(false)
-const eSaveError = ref(null)
+const showEThresholdModal = ref(getPageData("src/views/EnergyManagement.vue", "showEThresholdModal"))
+const eEditTag = ref(getPageData("src/views/EnergyManagement.vue", "eEditTag"))     // panel name (object_name)
+const eEditMin = ref(getPageData("src/views/EnergyManagement.vue", "eEditMin"))
+const eEditMax = ref(getPageData("src/views/EnergyManagement.vue", "eEditMax"))
+const eEditEnabled = ref(getPageData("src/views/EnergyManagement.vue", "eEditEnabled"))
+const eSaving = ref(getPageData("src/views/EnergyManagement.vue", "eSaving"))
+const eSaveError = ref(getPageData("src/views/EnergyManagement.vue", "eSaveError"))
 
 /** Open Set/Edit modal for a specific panel name */
 function openEnergyThresholdModal(panelName) {
@@ -3931,9 +3914,9 @@ async function saveEnergyThreshold() {
 }
 
 /** Delete flow (confirm modal) */
-const showEConfirmDelete = ref(false)
-const eDeleting = ref(false)
-const ePendingDelete = ref(null) // { object_name }
+const showEConfirmDelete = ref(getPageData("src/views/EnergyManagement.vue", "showEConfirmDelete"))
+const eDeleting = ref(getPageData("src/views/EnergyManagement.vue", "eDeleting"))
+const ePendingDelete = ref(getPageData("src/views/EnergyManagement.vue", "ePendingDelete")) // { object_name }
 
 function onRequestDeleteEnergyThreshold(panelName) {
     const targets = objectNamesForPanel(panelName)
@@ -3981,7 +3964,7 @@ async function confirmEnergyDeleteNow() {
 
 
 /* --- tiny "Saved" toast (optional, reuse across the page) --- */
-const showSavedModal = ref(false)
+const showSavedModal = ref(getPageData("src/views/EnergyManagement.vue", "showSavedModal"))
 function showSavedToast() {
     showSavedModal.value = true
     window.setTimeout(() => { showSavedModal.value = false }, 1500)
@@ -4322,10 +4305,10 @@ function buildDailyTotalsPivot(dates, byDate) {
 }
 
 
-const showDownloadModal = ref(false)
-const downloadValidation = ref(false)
+const showDownloadModal = ref(getPageData("src/views/EnergyManagement.vue", "showDownloadModal"))
+const downloadValidation = ref(getPageData("src/views/EnergyManagement.vue", "downloadValidation"))
 
-const snapshotMode = ref('single')
+const snapshotMode = ref(getPageData("src/views/EnergyManagement.vue", "snapshotMode"))
 const snapshotSingleDate = ref(new Date().toISOString().slice(0, 10))
 const snapshotStartDate = ref(new Date().toISOString().slice(0, 10))
 const snapshotEndDate = ref(new Date().toISOString().slice(0, 10))
@@ -4481,16 +4464,16 @@ const authRole = ref(localStorage.getItem('auth_role') || 'user') // e.g. 'admin
 const canSeeAdminViews = computed(() => authRole.value !== 'user')
 
 // --- EV trend controls ---
-const evGran = ref('D'); // 'D' | 'W' | 'M' | 'Y'
+const evGran = ref(getPageData("src/views/EnergyManagement.vue", "evGran")); // 'D' | 'W' | 'M' | 'Y'
 
 const evTrendDate = ref(new Date().toISOString().slice(0, 10)); // Day: YYYY-MM-DD
 const evTrendWeek = ref(getCurrentISOWeek());                   // Week: YYYY-Www
 const evTrendMonth = ref(new Date().toISOString().slice(0, 7)); // Month: YYYY-MM
 const evTrendYear = ref(new Date().getFullYear());              // Year: YYYY
 
-const evTrendLoading = ref(false);
-const evTrendError = ref(null);
-const evTrendPoints = ref([]);
+const evTrendLoading = ref(getPageData("src/views/EnergyManagement.vue", "evTrendLoading"));
+const evTrendError = ref(getPageData("src/views/EnergyManagement.vue", "evTrendError"));
+const evTrendPoints = ref(getPageData("src/views/EnergyManagement.vue", "evTrendPoints"));
 
 
 async function applyEvTrend() {

@@ -613,6 +613,8 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, computed, watch, onMounted, onUnmounted, unref } from 'vue'
 import * as XLSX from 'xlsx'
 import LineChartCard from '../components/LineChartCard.vue'
@@ -622,23 +624,23 @@ import { fetchJson } from '../utils/fetchJson'
 
 
 /* ------------ View Tab ------------ */
-const viewTab = ref('Dashboard')
+const viewTab = ref(getPageData("src/views/WaterManagement.vue", "viewTab"))
 
-const FAULTS_URL = 'http://localhost:8084/faults/water/active'
+const FAULTS_URL = getPageData("src/views/WaterManagement.vue", "FAULTS_URL")
 
-const faults = ref([])
-const faultsLoading = ref(false)
-const faultsError = ref(null)
-const faultsPollSeconds = 30
-let faultsTimer = null
+const faults = ref(getPageData("src/views/WaterManagement.vue", "faults"))
+const faultsLoading = ref(getPageData("src/views/WaterManagement.vue", "faultsLoading"))
+const faultsError = ref(getPageData("src/views/WaterManagement.vue", "faultsError"))
+const faultsPollSeconds = getPageData("src/views/WaterManagement.vue", "faultsPollSeconds")
+let faultsTimer = getPageData("src/views/WaterManagement.vue", "faultsTimer")
 
 /* ==== Granularity state for Water chart (D/W/M/Y) ==== */
-const wmGran = ref('H')
+const wmGran = ref(getPageData("src/views/WaterManagement.vue", "wmGran"))
 const wmDay = ref(todayLocalISODate())
 const wmDayFrom = ref(todayLocalISODate())
 const wmDayTo = ref(todayLocalISODate())
-const wmFromTime = ref('00:00')
-const wmToTime = ref('23:00')
+const wmFromTime = ref(getPageData("src/views/WaterManagement.vue", "wmFromTime"))
+const wmToTime = ref(getPageData("src/views/WaterManagement.vue", "wmToTime"))
 const wmWeek = ref(getCurrentISOWeek())
 const wmWeekFrom = ref(getCurrentISOWeek())
 const wmWeekTo = ref(getCurrentISOWeek())
@@ -649,8 +651,8 @@ const wmYearEnd = ref(new Date().getFullYear())
 
 
 // --- Known blocks & levels (fallbacks if you don't have dynamic lists) ---
-const ALL_BLOCKS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K']
-const ALL_LEVELS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8']
+const ALL_BLOCKS = getPageData("src/views/WaterManagement.vue", "ALL_BLOCKS")
+const ALL_LEVELS = getPageData("src/views/WaterManagement.vue", "ALL_LEVELS")
 
 function boundsOfWeekContainingDay(yyyyMMDD) {
     const [y, m, d] = String(yyyyMMDD).split('-').map(Number)
@@ -1680,7 +1682,7 @@ async function loadWaterDWMy() {
 
 
 /* Auto-apply when the period controls change. */
-let waterPeriodTimer = null
+let waterPeriodTimer = getPageData("src/views/WaterManagement.vue", "waterPeriodTimer")
 function scheduleWaterPeriodApply() {
     if (waterPeriodTimer) clearTimeout(waterPeriodTimer)
     waterPeriodTimer = setTimeout(() => {
@@ -1707,7 +1709,7 @@ watch([
 ], scheduleWaterPeriodApply)
 
 // NEW: keep raw meters JSON & a quick lookup from meter_tag -> [object_name...]
-const metersRaw = ref({})
+const metersRaw = ref(getPageData("src/views/WaterManagement.vue", "metersRaw"))
 const meterTagToObjectNames = ref(Object.create(null))
 
 function buildTagToObjectMap(obj) {
@@ -1784,21 +1786,14 @@ function ymd(date) {
 }
 
 /* Endpoints */
-const BLOCKS_URL = 'http://localhost:8080/blocks'
-const METERS_URL = '/water_meters_combined_full_sorted.json'
-const SUMMARY_URL = 'http://localhost:8080/summary/block'
-const SITE_META_URL = 'http://localhost:8080/meta/site'
+const BLOCKS_URL = getPageData("src/views/WaterManagement.vue", "BLOCKS_URL")
+const METERS_URL = getPageData("src/views/WaterManagement.vue", "METERS_URL")
+const SUMMARY_URL = getPageData("src/views/WaterManagement.vue", "SUMMARY_URL")
+const SITE_META_URL = getPageData("src/views/WaterManagement.vue", "SITE_META_URL")
 
 /* ===== Site meta (Overall + Blocks) ===== */
-const siteMetaLoading = ref(false), siteMetaError = ref(null)
-const siteMeta = ref({
-    population: null,
-    area: null,
-    pop_updated_at: null,
-    area_updated_at: null,
-    units: { area: 'km2' },
-    blocks: []
-})
+const siteMetaLoading = ref(getPageData("src/views/WaterManagement.vue", "siteMetaLoading")), siteMetaError = ref(getPageData("src/views/WaterManagement.vue", "siteMetaError"))
+const siteMeta = ref(getPageData("src/views/WaterManagement.vue", "siteMeta"))
 async function loadSiteMeta() {
     siteMetaLoading.value = true; siteMetaError.value = null
     try {
@@ -1824,11 +1819,11 @@ async function loadSiteMeta() {
 }
 
 /* Download modal state */
-const showDownloadModal = ref(false)
-const includeDeviceList = ref(true)
-const includeTrend = ref(true)
-const downloadValidation = ref(false)
-const exporting = ref(false)
+const showDownloadModal = ref(getPageData("src/views/WaterManagement.vue", "showDownloadModal"))
+const includeDeviceList = ref(getPageData("src/views/WaterManagement.vue", "includeDeviceList"))
+const includeTrend = ref(getPageData("src/views/WaterManagement.vue", "includeTrend"))
+const downloadValidation = ref(getPageData("src/views/WaterManagement.vue", "downloadValidation"))
+const exporting = ref(getPageData("src/views/WaterManagement.vue", "exporting"))
 
 function openDownloadModal() { downloadValidation.value = false; showDownloadModal.value = true }
 function closeDownloadModal() { showDownloadModal.value = false }
@@ -2002,18 +1997,18 @@ function uniqueName(base) {
 
 
 const areaUnitDisplay = computed(() => (siteMeta.value?.units?.area || 'km2') === 'km2' ? 'km²' : (siteMeta.value?.units?.area || 'km2'))
-const wuiMode = ref('population')
+const wuiMode = ref(getPageData("src/views/WaterManagement.vue", "wuiMode"))
 const wuiUnitLabel = computed(() => wuiMode.value === 'population' ? 'm³ / population' : `m³ / ${areaUnitDisplay.value}`)
 
 /* Overall/Block editing UI state */
-const siteEditOpen = ref(false)
-const editPopulation = ref(null), editArea = ref(null)
-const updatingPop = ref(false), updatingArea = ref(false)
-const updateErrorPop = ref(null), updateErrorArea = ref(null)
-const updateOkPop = ref(false), updateOkArea = ref(false)
+const siteEditOpen = ref(getPageData("src/views/WaterManagement.vue", "siteEditOpen"))
+const editPopulation = ref(getPageData("src/views/WaterManagement.vue", "editPopulation")), editArea = ref(getPageData("src/views/WaterManagement.vue", "editArea"))
+const updatingPop = ref(getPageData("src/views/WaterManagement.vue", "updatingPop")), updatingArea = ref(getPageData("src/views/WaterManagement.vue", "updatingArea"))
+const updateErrorPop = ref(getPageData("src/views/WaterManagement.vue", "updateErrorPop")), updateErrorArea = ref(getPageData("src/views/WaterManagement.vue", "updateErrorArea"))
+const updateOkPop = ref(getPageData("src/views/WaterManagement.vue", "updateOkPop")), updateOkArea = ref(getPageData("src/views/WaterManagement.vue", "updateOkArea"))
 
 /* Blocks list */
-const blocksLoading = ref(false), blocksError = ref(false), apiBlocks = ref([])
+const blocksLoading = ref(getPageData("src/views/WaterManagement.vue", "blocksLoading")), blocksError = ref(getPageData("src/views/WaterManagement.vue", "blocksError")), apiBlocks = ref(getPageData("src/views/WaterManagement.vue", "apiBlocks"))
 async function loadBlocks() {
     blocksLoading.value = true; blocksError.value = false
     try {
@@ -2033,7 +2028,7 @@ function goDeviceList() {
 }
 
 /* Meters JSON -> flat rows */
-const metersLoading = ref(false), metersError = ref(null), flatRows = ref([])
+const metersLoading = ref(getPageData("src/views/WaterManagement.vue", "metersLoading")), metersError = ref(getPageData("src/views/WaterManagement.vue", "metersError")), flatRows = ref(getPageData("src/views/WaterManagement.vue", "flatRows"))
 async function loadMeters() {
     metersLoading.value = true; metersError.value = null
     try {
@@ -2107,7 +2102,7 @@ function flattenMeters(obj) {
 
 /* Tabs + table */
 const metersBlocks = computed(() => Array.from(new Set(flatRows.value.map(r => r.block).filter(Boolean))).sort())
-const AtoK = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']
+const AtoK = getPageData("src/views/WaterManagement.vue", "AtoK")
 const tabsBlocks = computed(() => {
     const fromApi = (apiBlocks.value || []).map(b => String(typeof b === 'string' ? b : (b.block ?? b.name ?? b.id ?? b)).toUpperCase())
     const fromMeters = metersBlocks.value.map(b => String(b).toUpperCase())
@@ -2117,19 +2112,18 @@ const tabsBlocks = computed(() => {
     return [...inAK, ...others]
 })
 
-const currentTab = ref('Overall')
-const currentLevel = ref('Overall')
+const currentTab = ref(getPageData("src/views/WaterManagement.vue", "currentTab"))
+const currentLevel = ref(getPageData("src/views/WaterManagement.vue", "currentLevel"))
 
 // Special tabs -> external NEWater meters
-const SPECIAL_TABS_MAP = {
-}
+const SPECIAL_TABS_MAP = getPageData("src/views/WaterManagement.vue", "SPECIAL_TABS_MAP")
 
 const isSpecialTab = computed(() =>
     Object.prototype.hasOwnProperty.call(SPECIAL_TABS_MAP, currentTab.value)
 )
 
 // Total NEWater usage for the special tabs (for pie chart)
-const specialNeTotal = ref(0)
+const specialNeTotal = ref(getPageData("src/views/WaterManagement.vue", "specialNeTotal"))
 
 // Generic helper: sum Swimming Pool + Cooling Tower NEWater usage
 // for any [start, end) date range (YYYY-MM-DD, end is exclusive).
@@ -2221,7 +2215,7 @@ const tableRows = computed(() => {
 
 /* Daily summary (KPI + WUI numerator) */
 const summaryDateLocal = ref(todayLocalISODate())
-const summaryLoading = ref(false), summaryError = ref(null), summaryItems = ref([])
+const summaryLoading = ref(getPageData("src/views/WaterManagement.vue", "summaryLoading")), summaryError = ref(getPageData("src/views/WaterManagement.vue", "summaryError")), summaryItems = ref(getPageData("src/views/WaterManagement.vue", "summaryItems"))
 async function loadBlockSummary() {
     summaryLoading.value = true; summaryError.value = null
     try {
@@ -2379,15 +2373,15 @@ watch(summaryDateLocal)
 
 
 /* -------- SERIES UI & DATA -------- */
-const granularity = ref('hourly') // not used by API, kept for UI consistency
-const startLocal = ref('')  // datetime-local
-const endLocal = ref('')
-const displayStartLocal = ref('')
-const displayEndLocal = ref('')
-const seriesLoading = ref(false), seriesError = ref(null)
-const chartA = ref({ labels: [], datasets: [] })
+const granularity = ref(getPageData("src/views/WaterManagement.vue", "granularity")) // not used by API, kept for UI consistency
+const startLocal = ref(getPageData("src/views/WaterManagement.vue", "startLocal"))  // datetime-local
+const endLocal = ref(getPageData("src/views/WaterManagement.vue", "endLocal"))
+const displayStartLocal = ref(getPageData("src/views/WaterManagement.vue", "displayStartLocal"))
+const displayEndLocal = ref(getPageData("src/views/WaterManagement.vue", "displayEndLocal"))
+const seriesLoading = ref(getPageData("src/views/WaterManagement.vue", "seriesLoading")), seriesError = ref(getPageData("src/views/WaterManagement.vue", "seriesError"))
+const chartA = ref(getPageData("src/views/WaterManagement.vue", "chartA"))
 const chartAChartData = computed(() => chartA.value)
-const trendMode = ref('line')
+const trendMode = ref(getPageData("src/views/WaterManagement.vue", "trendMode"))
 const trendLabel = computed(() => trendMode.value === 'line'
     ? (currentTab.value === 'Overall' ? 'Line - Total trend' : 'Line - Filter by Hourly/Daily')
     : (currentTab.value === 'Overall' ? 'Bar - PUB vs NEWater (range total)' : (currentLevel.value === 'Overall'
@@ -2409,7 +2403,7 @@ const compareBarDataSelection = computed(() => {
 const barOptions = chartOptions
 
 /* Cumulative cache (existing) */
-const cumulativeMap = ref({})      // { [meter_tag]: { value, ts } }
+const cumulativeMap = ref(getPageData("src/views/WaterManagement.vue", "cumulativeMap"))      // { [meter_tag]: { value, ts } }
 const cumulativeLoading = ref(new Set())
 async function fetchCumulative(tag) {
     if (!tag || cumulativeMap.value[tag] || cumulativeLoading.value.has(tag)) return
@@ -2479,25 +2473,25 @@ const valueBars = computed(() => {
         NEWater: { value: pieStats.value.NEWater.value, pct: toPct(pieStats.value.NEWater.value), pctOfTotal: pieStats.value.NEWater.pctOfTotal }
     }
 })
-const sourceChartType = ref('pie')
+const sourceChartType = ref(getPageData("src/views/WaterManagement.vue", "sourceChartType"))
 function toggleSourceChartType() { sourceChartType.value = sourceChartType.value === 'pie' ? 'bar' : 'pie' }
 const pieChartData = computed(() => ({ labels: ['PUB', 'NEWater'], datasets: [{ data: [pieBySource.value.PUB, pieBySource.value.NEWater] }] }))
-const pieChartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { color: '#cbd5e1' } } } }
+const pieChartOptions = getPageData("src/views/WaterManagement.vue", "pieChartOptions")
 const pieChartBarData = pieChartData
 
 /* ======== KPIs from series (mutable) ======== */
-const kpiPubToday = ref(0)
-const kpiNeToday = ref(0)
-const kpiCampusToday = ref(0) //  keep this
+const kpiPubToday = ref(getPageData("src/views/WaterManagement.vue", "kpiPubToday"))
+const kpiNeToday = ref(getPageData("src/views/WaterManagement.vue", "kpiNeToday"))
+const kpiCampusToday = ref(getPageData("src/views/WaterManagement.vue", "kpiCampusToday")) //  keep this
 
 // BAI - Business Activity Indicator (editable)
-const BAI_CONFIG_URL = '/water_bai.json'
-const BAI_STORAGE_KEY = 'water-management-bai'
-const BAI_CHANGE_EVENT = 'water-management-bai-change'
-const DEFAULT_BAI_VALUE = 24753
+const BAI_CONFIG_URL = getPageData("src/views/WaterManagement.vue", "BAI_CONFIG_URL")
+const BAI_STORAGE_KEY = getPageData("src/views/WaterManagement.vue", "BAI_STORAGE_KEY")
+const BAI_CHANGE_EVENT = getPageData("src/views/WaterManagement.vue", "BAI_CHANGE_EVENT")
+const DEFAULT_BAI_VALUE = getPageData("src/views/WaterManagement.vue", "DEFAULT_BAI_VALUE")
 const baiValue = ref(DEFAULT_BAI_VALUE)
 const baiDraftValue = ref(DEFAULT_BAI_VALUE)
-const isBaiEditOpen = ref(false)   // controls the Edit modal
+const isBaiEditOpen = ref(getPageData("src/views/WaterManagement.vue", "isBaiEditOpen"))   // controls the Edit modal
 
 function normalizeBaiValue(value) {
     const bai = Number(value)
@@ -3048,11 +3042,11 @@ async function saveBlockPopulation() {
 }
 
 /* ===== CSV modal state ===== */
-const showCsvModal = ref(false)
-const csvIncludeDeviceList = ref(true)
-const csvIncludeTrend = ref(true)
-const csvValidationError = ref(false)
-const csvExporting = ref(false)
+const showCsvModal = ref(getPageData("src/views/WaterManagement.vue", "showCsvModal"))
+const csvIncludeDeviceList = ref(getPageData("src/views/WaterManagement.vue", "csvIncludeDeviceList"))
+const csvIncludeTrend = ref(getPageData("src/views/WaterManagement.vue", "csvIncludeTrend"))
+const csvValidationError = ref(getPageData("src/views/WaterManagement.vue", "csvValidationError"))
+const csvExporting = ref(getPageData("src/views/WaterManagement.vue", "csvExporting"))
 
 function openCsvModal() {
     csvValidationError.value = false
@@ -3333,11 +3327,11 @@ function defaultCols() {
 }
 
 /* ================== Thresholds (CRUD) ================== */
-const THRESHOLDS_URL = 'http://localhost:8084/thresholds/water'
+const THRESHOLDS_URL = getPageData("src/views/WaterManagement.vue", "THRESHOLDS_URL")
 
-const thresholdsLoading = ref(false)
-const thresholdsError = ref(null)
-const thresholdsMap = ref({}) // keyed by object_name (meter_tag)
+const thresholdsLoading = ref(getPageData("src/views/WaterManagement.vue", "thresholdsLoading"))
+const thresholdsError = ref(getPageData("src/views/WaterManagement.vue", "thresholdsError"))
+const thresholdsMap = ref(getPageData("src/views/WaterManagement.vue", "thresholdsMap")) // keyed by object_name (meter_tag)
 
 /** Load all thresholds and index by object_name */
 async function loadThresholds() {
@@ -3367,17 +3361,17 @@ async function loadThresholds() {
 }
 
 /* Row action loading flags */
-const savingTag = ref(null)   // meter_tag being saved via inline op (unused, but wired for future)
-const deletingTag = ref(null) // meter_tag being deleted
+const savingTag = ref(getPageData("src/views/WaterManagement.vue", "savingTag"))   // meter_tag being saved via inline op (unused, but wired for future)
+const deletingTag = ref(getPageData("src/views/WaterManagement.vue", "deletingTag")) // meter_tag being deleted
 
 /* Modal state */
-const showThresholdModal = ref(false)
-const editTargets = ref([])
-const editMin = ref(0)
-const editMax = ref(0)
-const editEnabled = ref(true)
-const savingThreshold = ref(false)
-const thresholdSaveError = ref(null)
+const showThresholdModal = ref(getPageData("src/views/WaterManagement.vue", "showThresholdModal"))
+const editTargets = ref(getPageData("src/views/WaterManagement.vue", "editTargets"))
+const editMin = ref(getPageData("src/views/WaterManagement.vue", "editMin"))
+const editMax = ref(getPageData("src/views/WaterManagement.vue", "editMax"))
+const editEnabled = ref(getPageData("src/views/WaterManagement.vue", "editEnabled"))
+const savingThreshold = ref(getPageData("src/views/WaterManagement.vue", "savingThreshold"))
+const thresholdSaveError = ref(getPageData("src/views/WaterManagement.vue", "thresholdSaveError"))
 
 function openThresholdModal(tag) {
     const targets = objectNamesForTag(tag)
@@ -3459,9 +3453,9 @@ async function deleteThreshold(tag) {
 }
 
 // ---- Modals state ----
-const showSavedModal = ref(false)
-const showConfirmDelete = ref(false)
-const deleting = ref(false)
+const showSavedModal = ref(getPageData("src/views/WaterManagement.vue", "showSavedModal"))
+const showConfirmDelete = ref(getPageData("src/views/WaterManagement.vue", "showConfirmDelete"))
+const deleting = ref(getPageData("src/views/WaterManagement.vue", "deleting"))
 
 // Show a quick "Saved" modal and auto-close it
 function showSavedToast() {
@@ -3482,7 +3476,7 @@ function cancelDelete() {
     showConfirmDelete.value = false
     pendingDelete.value = null
 }
-const pendingDelete = ref(null)
+const pendingDelete = ref(getPageData("src/views/WaterManagement.vue", "pendingDelete"))
 
 function onRequestDeleteThreshold(tag) {
     const targets = objectNamesForTag(tag)

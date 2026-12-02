@@ -282,6 +282,8 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import Swal from 'sweetalert2'
@@ -309,26 +311,18 @@ ChartJS.register(
     LinearScale
 )
 
-const viewTab = ref('Dashboard')
-const loading = ref(false)
-const chartLoading = ref(false)
-const downloading = ref(false)
-const error = ref(null)
+const viewTab = ref(getPageData("src/views/TenantManagement.vue", "viewTab"))
+const loading = ref(getPageData("src/views/TenantManagement.vue", "loading"))
+const chartLoading = ref(getPageData("src/views/TenantManagement.vue", "chartLoading"))
+const downloading = ref(getPageData("src/views/TenantManagement.vue", "downloading"))
+const error = ref(getPageData("src/views/TenantManagement.vue", "error"))
 
-const devices = ref([])
-const summaryData = ref({
-    success: false,
-    date: '',
-    device_count: 0,
-    total_energy_kwh: 0,
-    average_hourly_energy_kwh: 0,
-    hours_with_data: 0,
-    devices: [],
-})
+const devices = ref(getPageData("src/views/TenantManagement.vue", "devices"))
+const summaryData = ref(getPageData("src/views/TenantManagement.vue", "summaryData"))
 
-const selectedDevice = ref('overall')
-const selectedPeriod = ref('hourly')
-const chartType = ref('line')
+const selectedDevice = ref(getPageData("src/views/TenantManagement.vue", "selectedDevice"))
+const selectedPeriod = ref(getPageData("src/views/TenantManagement.vue", "selectedPeriod"))
+const chartType = ref(getPageData("src/views/TenantManagement.vue", "chartType"))
 
 const selectedDate = ref(getTodayLocalDate())
 const selectedWeek = ref(getCurrentWeekValue())
@@ -378,14 +372,14 @@ function normalizeYearRange() {
     }
 }
 
-const showDownloadModal = ref(false)
+const showDownloadModal = ref(getPageData("src/views/TenantManagement.vue", "showDownloadModal"))
 const reportMonth = ref(getCurrentMonthValue())
 
-const chartLabels = ref([])
-const chartValues = ref([])
+const chartLabels = ref(getPageData("src/views/TenantManagement.vue", "chartLabels"))
+const chartValues = ref(getPageData("src/views/TenantManagement.vue", "chartValues"))
 
-const sortKey = ref('device_name')
-const sortDirection = ref('asc')
+const sortKey = ref(getPageData("src/views/TenantManagement.vue", "sortKey"))
+const sortDirection = ref(getPageData("src/views/TenantManagement.vue", "sortDirection"))
 
 function switchTab(tab) {
     viewTab.value = tab

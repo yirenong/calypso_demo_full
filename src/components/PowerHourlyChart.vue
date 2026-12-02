@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { Chart, registerables } from 'chart.js';
 Chart.register(...registerables);
 
@@ -39,6 +39,7 @@ export default {
     };
 
     onMounted(drawChart);
+    onBeforeUnmount(() => chart?.destroy());
     watch(() => props.data, drawChart, { deep: true });
 
     return { canvas };

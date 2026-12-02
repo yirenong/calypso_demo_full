@@ -1,7 +1,7 @@
 ﻿<template>
-    <div class="dashboard-container">
+    <div class="dashboard-container campus-overview">
         <!-- ====== ENERGY (top) ====== -->
-        <section class="column">
+        <section class="column overview-panel">
             <div class="section-header">
                 <div class="section-title">
                     <span class="icon-wrapper gear-icon"><i class="fas fa-bolt"></i></span>
@@ -177,7 +177,7 @@
         </section>
 
         <!-- ====== WATER ====== -->
-        <section class="column">
+        <section class="column overview-panel">
             <div class="section-header">
                 <div class="section-title">
                     <span class="icon-wrapper leaf-icon"><i class="fas fa-tint"></i></span>
@@ -282,7 +282,7 @@
         </section>
 
         <!-- ====== WASTE MANAGEMENT ====== -->
-        <section class="column">
+        <section class="column overview-panel">
             <div class="section-header">
                 <div class="section-title">
                     <span class="icon-wrapper"><i class="fas fa-recycle"></i></span>
@@ -476,7 +476,7 @@
         </div>
 
         <!-- ====== CHILLER (bottom) ====== -->
-        <section class="column">
+        <section class="column overview-panel">
             <div class="section-header">
                 <div class="section-title">
                     <span class="icon-wrapper resources-icon"><i class="fas fa-snowflake"></i></span>
@@ -592,7 +592,7 @@
         </div>
 
         <!-- ===== Tenant Management ===== -->
-        <section class="column">
+        <section class="column overview-panel tenant-overview-panel">
             <div class="section-header">
                 <div class="section-title">
                     <span class="icon-wrapper tenant-pill"><i class="fas fa-building"></i></span>
@@ -741,6 +741,8 @@
     </div>
 </template>
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, computed, reactive, watch, onMounted, onBeforeUnmount } from 'vue'
 import LineChartCard from '../components/LineChartCard.vue'
 import BarChartCard from '../components/BarChartCard.vue'
@@ -771,24 +773,16 @@ ChartJS.register(
     LinearScale
 )
 /* ======================= TENANT MANAGEMENT ======================= */
-const tenantLoading = ref(false)
-const tenantChartLoading = ref(false)
-const tenantError = ref(null)
+const tenantLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantLoading"))
+const tenantChartLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantChartLoading"))
+const tenantError = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantError"))
 
-const tenantDevices = ref([])
-const tenantSummaryData = ref({
-    success: false,
-    date: '',
-    device_count: 0,
-    total_energy_kwh: 0,
-    average_hourly_energy_kwh: 0,
-    hours_with_data: 0,
-    devices: [],
-})
+const tenantDevices = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantDevices"))
+const tenantSummaryData = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantSummaryData"))
 
-const tenantSelectedDevice = ref('overall')
-const tenantSelectedPeriod = ref('hourly')
-const tenantChartType = ref('line')
+const tenantSelectedDevice = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantSelectedDevice"))
+const tenantSelectedPeriod = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantSelectedPeriod"))
+const tenantChartType = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantChartType"))
 
 const tenantSelectedDate = ref(todayLocalISODate())
 const tenantSelectedWeek = ref(isoWeekString(new Date()))
@@ -802,8 +796,8 @@ const tenantMonthlyEndMonth = ref(ymString(new Date()))
 const tenantYearlyStartYear = ref(new Date().getFullYear() - 1)
 const tenantYearlyEndYear = ref(new Date().getFullYear())
 
-const tenantChartLabels = ref([])
-const tenantChartValues = ref([])
+const tenantChartLabels = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantChartLabels"))
+const tenantChartValues = ref(getPageData("src/views/UnifiedDashboard.vue", "tenantChartValues"))
 
 const tenantAvgEnergy = computed(() => Number(tenantSummaryData.value?.average_hourly_energy_kwh || 0))
 const tenantChartTotalEnergy = computed(() =>
@@ -1359,31 +1353,31 @@ function onWasteApply() {
 
 
 // endpoints (reuse your existing base if different)
-const UD_HIERARCHY_URL = 'http://127.0.0.1:8081/meta/hierarchy'
-const UD_TREND_BASE_URL = 'http://127.0.0.1:8081/power/block-level/trend'
-const UD_EUI_DENOMINATOR = 192820
-const UD_EUI_DAILY_BASELINE = 40000  // kWh/day assumption for remaining days
+const UD_HIERARCHY_URL = getPageData("src/views/UnifiedDashboard.vue", "UD_HIERARCHY_URL")
+const UD_TREND_BASE_URL = getPageData("src/views/UnifiedDashboard.vue", "UD_TREND_BASE_URL")
+const UD_EUI_DENOMINATOR = getPageData("src/views/UnifiedDashboard.vue", "UD_EUI_DENOMINATOR")
+const UD_EUI_DAILY_BASELINE = getPageData("src/views/UnifiedDashboard.vue", "UD_EUI_DAILY_BASELINE")  // kWh/day assumption for remaining days
 
 // state
-const udPairs = ref([])           // [{ block, level }]
-const udMonthTotalKwh = ref(0)
-const udEuiLoading = ref(false)
-const udEuiError = ref(null)
+const udPairs = ref(getPageData("src/views/UnifiedDashboard.vue", "udPairs"))           // [{ block, level }]
+const udMonthTotalKwh = ref(getPageData("src/views/UnifiedDashboard.vue", "udMonthTotalKwh"))
+const udEuiLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "udEuiLoading"))
+const udEuiError = ref(getPageData("src/views/UnifiedDashboard.vue", "udEuiError"))
 
 
 /* ===== Water: D/W/M/Y selection ===== */
-const waterRangeMode = ref('day');
+const waterRangeMode = ref(getPageData("src/views/UnifiedDashboard.vue", "waterRangeMode"));
 const waterSelectedDay = ref(todayLocalISODate());
 const waterSelectedWeek = ref(isoWeekString(new Date()));
 const waterSelectedMonth = ref(ymString(new Date()));
 const waterSelectedYear = ref(new Date().getFullYear());
 
 // script setup (top of Dashboard.vue)
-const waterRef = ref(null)
+const waterRef = ref(getPageData("src/views/UnifiedDashboard.vue", "waterRef"))
 
-const waterFsChartData = ref({ labels: [], datasets: [] })
-const waterFsChartOptions = ref({})
-const waterFsLoading = ref(false)
+const waterFsChartData = ref(getPageData("src/views/UnifiedDashboard.vue", "waterFsChartData"))
+const waterFsChartOptions = ref(getPageData("src/views/UnifiedDashboard.vue", "waterFsChartOptions"))
+const waterFsLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "waterFsLoading"))
 
 // NEW: mirror of the child's UI state for rendering controls in the modal
 const waterUi = reactive({
@@ -1458,7 +1452,7 @@ function onChangeWaterWeekTo(e) { waterRef.value?.setSelectedWeekTo?.(e.target.v
 function onChangeSelectedMonth(e) { waterRef.value?.setSelectedMonth?.(e.target.value); applyWaterAfterChange() }
 function onChangeSelectedYear(e) { waterRef.value?.setSelectedYear?.(Number(e.target.value)); applyWaterAfterChange() }
 
-const BLOCK_MONTH_URL = 'http://127.0.0.1:8081/power/block/month'
+const BLOCK_MONTH_URL = getPageData("src/views/UnifiedDashboard.vue", "BLOCK_MONTH_URL")
 
 function ymdLocal(d = new Date()) {
     const yyyy = d.getFullYear()
@@ -1574,10 +1568,10 @@ function waterStepPeriod(delta) {
 }
 
 // ===== Chiller Monthly Report (CSV) =====
-const showChillerMonthlyModal = ref(false)
+const showChillerMonthlyModal = ref(getPageData("src/views/UnifiedDashboard.vue", "showChillerMonthlyModal"))
 const chillerReportMonth = ref(ymString(new Date())) // "YYYY-MM"
-const chillerReportLoading = ref(false)
-const chillerReportError = ref(null)
+const chillerReportLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "chillerReportLoading"))
+const chillerReportError = ref(getPageData("src/views/UnifiedDashboard.vue", "chillerReportError"))
 
 function openChillerMonthlyModal() {
     chillerReportError.value = null
@@ -1770,7 +1764,7 @@ onMounted(async () => {
     await reloadTenantCard()
 })
 /* ======================= Fullscreen (shared) ======================= */
-const fullscreenChart = ref(null) // 'energy' | 'water' | 'waste' | 'chiller' | null
+const fullscreenChart = ref(getPageData("src/views/UnifiedDashboard.vue", "fullscreenChart")) // 'energy' | 'water' | 'waste' | 'chiller' | null
 function closeFullscreen() { fullscreenChart.value = null }
 function onEsc(e) { if (e.key === 'Escape' && fullscreenChart.value) closeFullscreen() }
 onMounted(() => window.addEventListener('keydown', onEsc))
@@ -1789,20 +1783,7 @@ const isWasteRangeValid = computed(() => {
 
 
 /* ======================= UI / Filters / Editors ======================= */
-const ui = reactive({
-    openFilter: {
-        energy: false,
-        water: false,
-        waste: false,
-        chiller: false,
-        env: false,  // kept for backward-compat with older templates
-        mid: false,
-        right: false,
-    },
-    openEdit: {
-        meta: false, // for population/area editor popover
-    }
-})
+const ui = reactive(getPageData("src/views/UnifiedDashboard.vue", "ui"))
 // Close any popover when user clicks outside
 if (typeof window !== 'undefined') {
     window.addEventListener('click', () => {
@@ -1923,16 +1904,16 @@ function formatLabel(label) {
 }
 
 /* ==== Range-mode controls ==== */
-const rangeMode = ref('day');
+const rangeMode = ref(getPageData("src/views/UnifiedDashboard.vue", "rangeMode"));
 const selectedDay = ref(todayLocalISODate());
 const selectedWeek = ref(isoWeekString(new Date()));
 const selectedMonth = ref(ymString(new Date()));
 const selectedYear = ref(new Date().getFullYear());
 
-const trendGran = ref('H'); // 'H' | 'D' | 'W' | 'M' | 'Y'
+const trendGran = ref(getPageData("src/views/UnifiedDashboard.vue", "trendGran")); // 'H' | 'D' | 'W' | 'M' | 'Y'
 const trendDay = ref(selectedDay.value);
-const trendFromTime = ref('00:00');
-const trendToTime = ref('23:59');
+const trendFromTime = ref(getPageData("src/views/UnifiedDashboard.vue", "trendFromTime"));
+const trendToTime = ref(getPageData("src/views/UnifiedDashboard.vue", "trendToTime"));
 const trendDayFrom = ref(selectedDay.value);
 const trendDayTo = ref(selectedDay.value);
 const trendWeekFrom = ref(selectedWeek.value);
@@ -2210,7 +2191,7 @@ const canApplyGranularTrend = computed(() => {
     return Number.isFinite(trendYearFrom.value) && Number.isFinite(trendYearTo.value) && trendYearFrom.value <= trendYearTo.value;
 });
 
-let energyAutoApplyTimer = null;
+let energyAutoApplyTimer = getPageData("src/views/UnifiedDashboard.vue", "energyAutoApplyTimer");
 function scheduleEnergyAutoApply() {
     if (energyAutoApplyTimer) clearTimeout(energyAutoApplyTimer);
     energyAutoApplyTimer = setTimeout(() => {
@@ -2293,14 +2274,14 @@ function weekNumber(d) {
 /* =========================================================
    WATER - blocks, meters, cumulative mix, daily summary, trend
 ========================================================= */
-const BLOCKS_URL = 'http://localhost:8080/blocks'
-const METERS_URL = '/water_meters_combined_full_sorted.json'
-const SUMMARY_URL = 'http://localhost:8080/summary/block' // ?date=YYYY-MM-DD
+const BLOCKS_URL = getPageData("src/views/UnifiedDashboard.vue", "BLOCKS_URL")
+const METERS_URL = getPageData("src/views/UnifiedDashboard.vue", "METERS_URL")
+const SUMMARY_URL = getPageData("src/views/UnifiedDashboard.vue", "SUMMARY_URL") // ?date=YYYY-MM-DD
 
 // ------- WDI -------
-const wdiLoading = ref(false);
-const wdiError = ref(null);
-const wdiData = ref(null);
+const wdiLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "wdiLoading"));
+const wdiError = ref(getPageData("src/views/UnifiedDashboard.vue", "wdiError"));
+const wdiData = ref(getPageData("src/views/UnifiedDashboard.vue", "wdiData"));
 const wdiValue = computed(() => {
     const v = wdiData.value?.wdi;
     return Number.isFinite(Number(v)) ? Number(v) : null;
@@ -2341,7 +2322,7 @@ watch([wasteFromISO, wasteToISO], () => {
     if (isWasteRangeValid.value) loadWdi();
 }, { immediate: true });
 
-const apiBlocks = ref([]), blocksLoading = ref(false), blocksError = ref(false)
+const apiBlocks = ref(getPageData("src/views/UnifiedDashboard.vue", "apiBlocks")), blocksLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "blocksLoading")), blocksError = ref(getPageData("src/views/UnifiedDashboard.vue", "blocksError"))
 async function loadBlocks() {
     blocksLoading.value = true; blocksError.value = false
     try {
@@ -2353,7 +2334,7 @@ async function loadBlocks() {
 }
 
 /* Flatten meters for tag/source classification */
-const metersLoading = ref(false), metersError = ref(null), flatRows = ref([])
+const metersLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "metersLoading")), metersError = ref(getPageData("src/views/UnifiedDashboard.vue", "metersError")), flatRows = ref(getPageData("src/views/UnifiedDashboard.vue", "flatRows"))
 function classifySource(remarks) {
     if (!remarks) return 'PUB'
     const s = String(remarks).trim().toLowerCase()
@@ -2413,8 +2394,8 @@ const allMeterTags = computed(() => Array.from(new Set((flatRows.value || []).ma
 const selectionMeterTags = computed(() => allMeterTags.value)
 
 // Water KPI values (filled by WaterOverallTrend.vue)
-const kpiPubToday = ref(0)
-const kpiNeToday = ref(0)
+const kpiPubToday = ref(getPageData("src/views/UnifiedDashboard.vue", "kpiPubToday"))
+const kpiNeToday = ref(getPageData("src/views/UnifiedDashboard.vue", "kpiNeToday"))
 
 // when child emits { pub, ne } we update our cards
 function onWaterDayPicked(payload = {}) {
@@ -2451,7 +2432,7 @@ function computeYesterdayIncoming(days, pubDaily, neDaily) {
 
 /* Daily campus usage summary (WUI numerator) */
 const summaryDateLocal = ref(minusDaysISO(todayLocalISODate(), 1))
-const summaryItems = ref([]), summaryLoading = ref(false), summaryError = ref(null)
+const summaryItems = ref(getPageData("src/views/UnifiedDashboard.vue", "summaryItems")), summaryLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "summaryLoading")), summaryError = ref(getPageData("src/views/UnifiedDashboard.vue", "summaryError"))
 async function loadBlockSummary() {
     summaryLoading.value = true; summaryError.value = null
     try {
@@ -2468,9 +2449,9 @@ const kpiCampusToday = computed(() =>
 )
 
 /* Water trend (All blocks) - PUB vs NEWater split line chart */
-const granularity = ref('hourly')
-const seriesLoading = ref(false), seriesError = ref(null)
-const chartA = ref({ labels: [], datasets: [] })
+const granularity = ref(getPageData("src/views/UnifiedDashboard.vue", "granularity"))
+const seriesLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "seriesLoading")), seriesError = ref(getPageData("src/views/UnifiedDashboard.vue", "seriesError"))
+const chartA = ref(getPageData("src/views/UnifiedDashboard.vue", "chartA"))
 
 // pick PUB + NEWater for a specific day from the chart
 function syncWaterKpisFromChart(targetYmd = null) {
@@ -2692,10 +2673,10 @@ const chartAChartData = computed(() => ({
 }))
 
 /* Site meta + WUI */
-const META_URL = 'http://localhost:8080/meta/site'
-const PUT_POP_URL = 'http://localhost:8080/meta/site/population'
-const PUT_AREA_URL = 'http://localhost:8080/meta/site/area'
-const site = reactive({ population: 0, area: 0, units: { area: 'km2' }, populationDraft: 0, areaDraft: 0, saving: false, error: null })
+const META_URL = getPageData("src/views/UnifiedDashboard.vue", "META_URL")
+const PUT_POP_URL = getPageData("src/views/UnifiedDashboard.vue", "PUT_POP_URL")
+const PUT_AREA_URL = getPageData("src/views/UnifiedDashboard.vue", "PUT_AREA_URL")
+const site = reactive(getPageData("src/views/UnifiedDashboard.vue", "site"))
 async function loadSiteMeta() {
     try {
         const r = await fetch(META_URL, { cache: 'no-cache' })
@@ -2726,7 +2707,7 @@ async function saveArea() {
         site.area = Number(b?.area || site.areaDraft)
     } catch (e) { site.error = e?.message ?? 'Save failed' } finally { site.saving = false }
 }
-const wuiMode = ref('population') // 'population' | 'area'
+const wuiMode = ref(getPageData("src/views/UnifiedDashboard.vue", "wuiMode")) // 'population' | 'area'
 const kpiWui = computed(() => {
     const total = kpiCampusToday.value
     const denom = wuiMode.value === 'population' ? (Number(site.population) || 0) : (Number(site.area) || 0)
@@ -2737,20 +2718,20 @@ const kpiWui = computed(() => {
 /* =========================================================
    ENERGY - hierarchy, windows, trend + Airside KPI
 ========================================================= */
-const HIERARCHY_URL = 'http://127.0.0.1:8081/meta/hierarchy'
-const HOUR_URL = 'http://127.0.0.1:8081/power/block-level/hour'
-const DAY_URL = 'http://127.0.0.1:8081/power/block-level/day'
-const DEV_HOUR_URL = 'http://127.0.0.1:8081/power/device/hour'
-const DEV_DAY_URL = 'http://127.0.0.1:8081/power/device/day'
-const METER_HOUR_URL = 'http://127.0.0.1:8081/power/meter/hour?limit=10000&offset=0'
-const TREND_BASE_URL = 'http://127.0.0.1:8081/power/block-level/trend'
+const HIERARCHY_URL = getPageData("src/views/UnifiedDashboard.vue", "HIERARCHY_URL")
+const HOUR_URL = getPageData("src/views/UnifiedDashboard.vue", "HOUR_URL")
+const DAY_URL = getPageData("src/views/UnifiedDashboard.vue", "DAY_URL")
+const DEV_HOUR_URL = getPageData("src/views/UnifiedDashboard.vue", "DEV_HOUR_URL")
+const DEV_DAY_URL = getPageData("src/views/UnifiedDashboard.vue", "DEV_DAY_URL")
+const METER_HOUR_URL = getPageData("src/views/UnifiedDashboard.vue", "METER_HOUR_URL")
+const TREND_BASE_URL = getPageData("src/views/UnifiedDashboard.vue", "TREND_BASE_URL")
 
 // NEW: aggregated by block (A, BD, C, ...)
-const BLOCKS_TREND_URL = 'http://127.0.0.1:8081/power/blocks/trend'
+const BLOCKS_TREND_URL = getPageData("src/views/UnifiedDashboard.vue", "BLOCKS_TREND_URL")
 
 
-const hierLoading = ref(false), hierError = ref(null)
-const hierarchy = ref({ by_block_level: {}, by_panel: {} })
+const hierLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "hierLoading")), hierError = ref(getPageData("src/views/UnifiedDashboard.vue", "hierError"))
+const hierarchy = ref(getPageData("src/views/UnifiedDashboard.vue", "hierarchy"))
 async function loadHierarchy() {
     hierLoading.value = true; hierError.value = null
     try {
@@ -2765,10 +2746,10 @@ async function loadHierarchy() {
 }
 
 /* ======================= ENERGY KPIs - MTD & DTD ======================= */
-const energyKpiLoading = ref(false);
-const energyKpiError = ref(null);
-const kpiEnergyMonthToDate = ref(0);
-const kpiEnergyDayToDate = ref(0);
+const energyKpiLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "energyKpiLoading"));
+const energyKpiError = ref(getPageData("src/views/UnifiedDashboard.vue", "energyKpiError"));
+const kpiEnergyMonthToDate = ref(getPageData("src/views/UnifiedDashboard.vue", "kpiEnergyMonthToDate"));
+const kpiEnergyDayToDate = ref(getPageData("src/views/UnifiedDashboard.vue", "kpiEnergyDayToDate"));
 
 function startOfMonth() { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; }
 
@@ -2811,12 +2792,12 @@ const kpiEnergyDayAvgKw = computed(() => {
 // Recompute when hierarchy arrives/changes
 watch(() => hierarchy.value, () => { loadEnergyKpis(); }, { deep: true });
 
-const powerLoading = ref(false), powerError = ref(null)
-const hourPayload = ref({ window: 'hour', ts: null, rows: [], total_kwh: 0, total_kw: 0 })
-const dayPayload = ref({ window: 'day', date: null, rows: [], total_kwh: 0, total_kw: 0 })
-const devHourPayload = ref({ window: 'hour', ts: null, rows: [], total_kwh: 0, total_kw: 0 })
-const devDayPayload = ref({ window: 'day', date: null, rows: [], total_kwh: 0, total_kw: 0 })
-const meterHourPayload = ref({ window: 'hour', ts: null, rows: [] })
+const powerLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "powerLoading")), powerError = ref(getPageData("src/views/UnifiedDashboard.vue", "powerError"))
+const hourPayload = ref(getPageData("src/views/UnifiedDashboard.vue", "hourPayload"))
+const dayPayload = ref(getPageData("src/views/UnifiedDashboard.vue", "dayPayload"))
+const devHourPayload = ref(getPageData("src/views/UnifiedDashboard.vue", "devHourPayload"))
+const devDayPayload = ref(getPageData("src/views/UnifiedDashboard.vue", "devDayPayload"))
+const meterHourPayload = ref(getPageData("src/views/UnifiedDashboard.vue", "meterHourPayload"))
 async function loadPowerWindows() {
     powerLoading.value = true; powerError.value = null
     try {
@@ -2853,12 +2834,12 @@ const selectedHour = computed(() => aggregateFromRows(hourPayload.value.rows))
 
 /* ===== Airside efficiency (robust) ===== */
 /* ===== Airside efficiency (from /day) ===== */
-const AIR_BASE = 'http://127.0.0.1:8081/efficiency';
+const AIR_BASE = getPageData("src/views/UnifiedDashboard.vue", "AIR_BASE");
 const AIR_HOUR_URL = `${AIR_BASE}/day`;
 
 
-const airLoading = ref(false), airError = ref(null);
-const airNow = ref({ ts: null, kw_per_rt: null });
+const airLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "airLoading")), airError = ref(getPageData("src/views/UnifiedDashboard.vue", "airError"));
+const airNow = ref(getPageData("src/views/UnifiedDashboard.vue", "airNow"));
 
 function pad(n) { return String(n).padStart(2, '0'); }
 function hourFloor(d) { const x = new Date(d); x.setMinutes(0, 0, 0); return x; }
@@ -2941,8 +2922,8 @@ async function loadAirLatest() {
 /* =========================================================
    CHILLER - status/efficiency cards + TSE (kW/RT) combo
 ========================================================= */
-const CHILLER_POINTS_URL = 'http://localhost:8082/points/latest?limit=500&offset=0'
-const chillerLoading = ref(false), chillerError = ref(null), chillerPoints = ref([])
+const CHILLER_POINTS_URL = getPageData("src/views/UnifiedDashboard.vue", "CHILLER_POINTS_URL")
+const chillerLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "chillerLoading")), chillerError = ref(getPageData("src/views/UnifiedDashboard.vue", "chillerError")), chillerPoints = ref(getPageData("src/views/UnifiedDashboard.vue", "chillerPoints"))
 function normalizeName(s) { return String(s || '').trim().toLowerCase().replace(/[\s-]+/g, '_') }
 function getPointByName(name) {
     if (!Array.isArray(chillerPoints.value)) return null
@@ -2950,12 +2931,7 @@ function getPointByName(name) {
     return chillerPoints.value.find(p => normalizeName(p?.object_name) === want) || null
 }
 // ---- NEW: Total efficiency points (4 cards) ----
-const TOTAL_EFF_NAMES = [
-    'Total CH Efficiency',
-    'Total CT Efficiency',
-    'Total CHWP Efficiency',
-    'Total CWP Efficiency',
-]
+const TOTAL_EFF_NAMES = getPageData("src/views/UnifiedDashboard.vue", "TOTAL_EFF_NAMES")
 
 // pick up the four points from the same chillerPoints list
 const totalEfficiencyCards = computed(() => {
@@ -3028,8 +3004,8 @@ const chillerCards = computed(() => {
 })
 
 /* TSE parts: point + hour API combined */
-const EFF_HOUR_URL = 'http://127.0.0.1:8081/efficiency/hour'
-const tseKwPerRt = ref(0), tseKwLoading = ref(false), tseKwError = ref(null)
+const EFF_HOUR_URL = getPageData("src/views/UnifiedDashboard.vue", "EFF_HOUR_URL")
+const tseKwPerRt = ref(getPageData("src/views/UnifiedDashboard.vue", "tseKwPerRt")), tseKwLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "tseKwLoading")), tseKwError = ref(getPageData("src/views/UnifiedDashboard.vue", "tseKwError"))
 async function loadTseKwPerRt() {
     tseKwLoading.value = true; tseKwError.value = null
     try {
@@ -3077,35 +3053,28 @@ const tseError = computed(() => chillerError.value || tseKwError.value)
 /* =========================================================
    WASTE - last 7 trend + range sheets + WDI
 ========================================================= */
-const WASTE_BASE = 'http://localhost:8083'
+const WASTE_BASE = getPageData("src/views/UnifiedDashboard.vue", "WASTE_BASE")
 const WASTE_TREND = `${WASTE_BASE}/stats/trend`
 const WASTE_MONTHLY = `${WASTE_BASE}/stats/monthly`
 const WASTE_SUMMARY = `${WASTE_BASE}/stats/summary`
 // ===== WASTE - use /entries directly ==================================
 // ======================= WASTE (NEW API: /waste) =======================
-const WASTE_ENTRIES_URL = 'http://localhost:8083/waste'
+const WASTE_ENTRIES_URL = getPageData("src/views/UnifiedDashboard.vue", "WASTE_ENTRIES_URL")
 
-const wasteLoading = ref(false)
-const wasteError = ref(null)
-const wasteEntries = ref([])
+const wasteLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteLoading"))
+const wasteError = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteError"))
+const wasteEntries = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteEntries"))
 
 // KPI object used by your template (general/recycled/food/wdi/operating_days/label)
-const currentMonthSummary = reactive({
-    label: '',
-    general: 0,
-    recycled: 0,
-    food: 0,
-    wdi: null,
-    operating_days: 0,
-})
+const currentMonthSummary = reactive(getPageData("src/views/UnifiedDashboard.vue", "currentMonthSummary"))
 
-const BAI_CONFIG_URL = '/water_bai.json'
-const BAI_STORAGE_KEY = 'water-management-bai'
-const BAI_CHANGE_EVENT = 'water-management-bai-change'
-const DEFAULT_BAI_VALUE = 24753
+const BAI_CONFIG_URL = getPageData("src/views/UnifiedDashboard.vue", "BAI_CONFIG_URL")
+const BAI_STORAGE_KEY = getPageData("src/views/UnifiedDashboard.vue", "BAI_STORAGE_KEY")
+const BAI_CHANGE_EVENT = getPageData("src/views/UnifiedDashboard.vue", "BAI_CHANGE_EVENT")
+const DEFAULT_BAI_VALUE = getPageData("src/views/UnifiedDashboard.vue", "DEFAULT_BAI_VALUE")
 const BAI = ref(DEFAULT_BAI_VALUE)
 const baiDraftValue = ref(DEFAULT_BAI_VALUE)
-const isBaiEditOpen = ref(false)
+const isBaiEditOpen = ref(getPageData("src/views/UnifiedDashboard.vue", "isBaiEditOpen"))
 
 function normalizeBaiValue(value) {
     const bai = Number(value)
@@ -3226,7 +3195,7 @@ const averageSummary = computed(() => {
 
 
 // WDI per month chart (used by LineChartCard in fullscreen modal)
-const wdiChartData = ref({ labels: [], datasets: [] })
+const wdiChartData = ref(getPageData("src/views/UnifiedDashboard.vue", "wdiChartData"))
 const wdiChartOptions = ref({
     responsive: true,
     maintainAspectRatio: false,
@@ -3359,13 +3328,13 @@ function openWasteChart() {
     fullscreenChart.value = 'waste'
 }
 
-const wasteTrendRows = ref([])
-const wasteMonthlyRows = ref([])
-const wasteSummary = reactive({ start: null, end: null, days: 0, entries: 0, total_general: 0, total_recycled: 0, total_waste: 0, avg_per_day_total: 0, diversion_rate: 0 })
+const wasteTrendRows = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteTrendRows"))
+const wasteMonthlyRows = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteMonthlyRows"))
+const wasteSummary = reactive(getPageData("src/views/UnifiedDashboard.vue", "wasteSummary"))
 
-const wasteLoading7 = ref(false), wasteError7 = ref(null)
-const wasteTrendRows7 = ref([])
-const wasteSummary7 = reactive({ start: null, end: null, days: 0, entries: 0, total_general: 0, total_recycled: 0, total_waste: 0, avg_per_day_total: 0, diversion_rate: 0 })
+const wasteLoading7 = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteLoading7")), wasteError7 = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteError7"))
+const wasteTrendRows7 = ref(getPageData("src/views/UnifiedDashboard.vue", "wasteTrendRows7"))
+const wasteSummary7 = reactive(getPageData("src/views/UnifiedDashboard.vue", "wasteSummary7"))
 function isoMinusDays(isoYYYYMMDD, days) {
     const [y, m, d] = isoYYYYMMDD.split('-').map(Number)
     const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() - days)
@@ -3413,15 +3382,7 @@ const wasteTrendChartData7 = computed(() => ({
         { label: 'Diversion Rate MA7 (%)', data: wasteTrendAggRows7.value.map(r => r.diversion_rate_ma7 != null ? (r.diversion_rate_ma7 * 100) : null), borderWidth: 2, tension: 0.35, cubicInterpolationMode: 'monotone', pointRadius: 2, spanGaps: true, fill: false }
     ]
 }))
-const wasteTrendChartOpts = {
-    responsive: true, maintainAspectRatio: false,
-    layout: { padding: { top: 8, right: 8, bottom: 40, left: 8 } },
-    scales: {
-        x: { type: 'category', ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,.15)' } },
-        y: { beginAtZero: true, ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(255,255,255,.15)' } }
-    },
-    plugins: { legend: { position: 'top', labels: { color: '#cbd5e1' } }, tooltip: { mode: 'index', intersect: false } }
-}
+const wasteTrendChartOpts = getPageData("src/views/UnifiedDashboard.vue", "wasteTrendChartOpts")
 
 async function loadWasteLast7() {
     wasteLoading7.value = true; wasteError7.value = null
@@ -3483,7 +3444,7 @@ async function loadWasteAll() {
 
 
 /* ===================== Kickoff & timed refresh ===================== */
-let hourlyTimer = null
+let hourlyTimer = getPageData("src/views/UnifiedDashboard.vue", "hourlyTimer")
 onMounted(async () => {
     // WATER
     await Promise.all([loadBlocks(), loadMeters()])
@@ -3529,7 +3490,7 @@ function scheduleHourlyReload() {
 }
 
 /* Period segmented control */
-const periodMode = ref('overall') // or 'business' if you prefer that as default
+const periodMode = ref(getPageData("src/views/UnifiedDashboard.vue", "periodMode")) // or 'business' if you prefer that as default
 
 async function setPeriodMode(mode) {
     if (periodMode.value === mode) return   // nothing to do
@@ -3542,16 +3503,16 @@ async function setPeriodMode(mode) {
 }
 
 // Trend inputs
-const trendStartLocal = ref('');
-const trendEndLocal = ref('');
+const trendStartLocal = ref(getPageData("src/views/UnifiedDashboard.vue", "trendStartLocal"));
+const trendEndLocal = ref(getPageData("src/views/UnifiedDashboard.vue", "trendEndLocal"));
 const canApplyTrend = computed(() => {
     const s = trendStartLocal.value, e = trendEndLocal.value;
     return !!(s && e && new Date(s) < new Date(e));
 });
 
-const trendLoading = ref(false), trendError = ref(null);
-const trendSeries = ref({ labels: [], data: [], type: 'line' });
-const energyChartType = ref('line');
+const trendLoading = ref(getPageData("src/views/UnifiedDashboard.vue", "trendLoading")), trendError = ref(getPageData("src/views/UnifiedDashboard.vue", "trendError"));
+const trendSeries = ref(getPageData("src/views/UnifiedDashboard.vue", "trendSeries"));
+const energyChartType = ref(getPageData("src/views/UnifiedDashboard.vue", "energyChartType"));
 
 // Fetch per block/level
 async function fetchTrendForOne(block, level, startIso, endIso) {
@@ -3747,8 +3708,8 @@ function applyTrend() {
 }
 
 /* Compare view + chart mode */
-const compareView = ref(false)
-const trendMode = ref('line') // 'line' | 'combo'
+const compareView = ref(getPageData("src/views/UnifiedDashboard.vue", "compareView"))
+const trendMode = ref(getPageData("src/views/UnifiedDashboard.vue", "trendMode")) // 'line' | 'combo'
 function enterBlocksCompare(mode) {
     trendMode.value = (mode === 'combo') ? 'combo' : 'line'
     compareView.value = true
@@ -3762,7 +3723,7 @@ function periodNameForHour(h) {
     return 'offpeak2'
 }
 
-const blocksCompare = ref({ labels: [], data: [] })
+const blocksCompare = ref(getPageData("src/views/UnifiedDashboard.vue", "blocksCompare"))
 
 async function recomputeBlocksCompare() {
     const sel = selectedDayISO()

@@ -3,6 +3,7 @@
         <div class="card-header">
             <slot name="icon" />
             <h3>{{ title }}</h3>
+            <div v-if="$slots.actions" class="widget-actions"><slot name="actions" /></div>
         </div>
         <div class="card-body">
             <slot />
@@ -33,6 +34,8 @@ const props = defineProps({ title: String, customStyle: Object })
     gap: 8px;
     text-align: center;
 }
+
+.widget-actions { margin-left: auto; display: flex; gap: 8px; }
 
 .card-body {
     flex: 1;

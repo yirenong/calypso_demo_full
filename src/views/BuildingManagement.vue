@@ -325,30 +325,24 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, computed, onMounted } from 'vue'
 
 /** Tabs */
-const viewTab = ref('Device List')
+const viewTab = ref(getPageData("src/views/BuildingManagement.vue", "viewTab"))
 
 /** Endpoints */
-const BASE = 'http://localhost:47800/api/v1/bacnet'
+const BASE = getPageData("src/views/BuildingManagement.vue", "BASE")
 const DEVICES_URL = `${BASE}/devices?refresh=false`
 const objectsUrl = (id) =>
     `${BASE}/devices/${encodeURIComponent(id)}/objects?limit=999&properties=object-name&properties=present-value&properties=status-flags&properties=reliability&properties=units`
 
-const FAULTS_ACTIVE_URL = 'http://localhost:8084/faults/active'
-const FAULTS_HISTORY_URL = 'http://localhost:8084/faults/history'
+const FAULTS_ACTIVE_URL = getPageData("src/views/BuildingManagement.vue", "FAULTS_ACTIVE_URL")
+const FAULTS_HISTORY_URL = getPageData("src/views/BuildingManagement.vue", "FAULTS_HISTORY_URL")
 
 /** ---------- Helpers ---------- */
-const dtFmtOpts = {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true,
-}
+const dtFmtOpts = getPageData("src/views/BuildingManagement.vue", "dtFmtOpts")
 function fmtTs(ts) {
     if (!ts) return '—'
     const d = new Date(ts)
@@ -374,10 +368,10 @@ function isBadRow(row) {
 /** =========================================================
  *                    DEVICE LIST (existing)
  *  ========================================================= */
-const devices = ref([])
-const loadingDevices = ref(false)
-const devicesError = ref(null)
-const q = ref('')
+const devices = ref(getPageData("src/views/BuildingManagement.vue", "devices"))
+const loadingDevices = ref(getPageData("src/views/BuildingManagement.vue", "loadingDevices"))
+const devicesError = ref(getPageData("src/views/BuildingManagement.vue", "devicesError"))
+const q = ref(getPageData("src/views/BuildingManagement.vue", "q"))
 
 async function loadDevices() {
     loadingDevices.value = true
@@ -409,11 +403,11 @@ const filteredDevices = computed(() => {
     )
 })
 
-const selectedId = ref(null)
-const objects = ref([])
-const loadingObjects = ref(false)
-const objectsError = ref(null)
-const onlyFaults = ref(false)
+const selectedId = ref(getPageData("src/views/BuildingManagement.vue", "selectedId"))
+const objects = ref(getPageData("src/views/BuildingManagement.vue", "objects"))
+const loadingObjects = ref(getPageData("src/views/BuildingManagement.vue", "loadingObjects"))
+const objectsError = ref(getPageData("src/views/BuildingManagement.vue", "objectsError"))
+const onlyFaults = ref(getPageData("src/views/BuildingManagement.vue", "onlyFaults"))
 
 function isSelected(d) { return String(d['device-id']) === String(selectedId.value) }
 
@@ -472,11 +466,11 @@ async function loadObjectsForSelected() {
 /** =========================================================
  *                           FAULTS
  *  ========================================================= */
-const faults = ref([])
-const loadingFaults = ref(false)
-const faultsError = ref(null)
-const fq = ref('')
-const faultsOnlyBad = ref(true)
+const faults = ref(getPageData("src/views/BuildingManagement.vue", "faults"))
+const loadingFaults = ref(getPageData("src/views/BuildingManagement.vue", "loadingFaults"))
+const faultsError = ref(getPageData("src/views/BuildingManagement.vue", "faultsError"))
+const fq = ref(getPageData("src/views/BuildingManagement.vue", "fq"))
+const faultsOnlyBad = ref(getPageData("src/views/BuildingManagement.vue", "faultsOnlyBad"))
 
 async function loadFaults() {
     loadingFaults.value = true
@@ -520,16 +514,16 @@ const faultsShown = computed(() => {
 /** =========================================================
  *                           HISTORY
  *  ========================================================= */
-const history = ref([])
-const loadingHistory = ref(false)
-const historyError = ref(null)
-const hq = ref('')
-const historyOnlyUnrectified = ref(false)
-const historyOnlyBad = ref(false)
+const history = ref(getPageData("src/views/BuildingManagement.vue", "history"))
+const loadingHistory = ref(getPageData("src/views/BuildingManagement.vue", "loadingHistory"))
+const historyError = ref(getPageData("src/views/BuildingManagement.vue", "historyError"))
+const hq = ref(getPageData("src/views/BuildingManagement.vue", "hq"))
+const historyOnlyUnrectified = ref(getPageData("src/views/BuildingManagement.vue", "historyOnlyUnrectified"))
+const historyOnlyBad = ref(getPageData("src/views/BuildingManagement.vue", "historyOnlyBad"))
 
 /* date pickers state */
-const startDate = ref('')  // YYYY-MM-DD
-const endDate = ref('')  // YYYY-MM-DD
+const startDate = ref(getPageData("src/views/BuildingManagement.vue", "startDate"))  // YYYY-MM-DD
+const endDate = ref(getPageData("src/views/BuildingManagement.vue", "endDate"))  // YYYY-MM-DD
 
 /* build URL based on selected dates */
 function historyUrl() {

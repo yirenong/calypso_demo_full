@@ -108,21 +108,23 @@
 </template>
 
 <script setup>
+import { getPageData } from "../../calypso-project-data.js"
+
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 
 /** Endpoint */
-const API_URL = 'http://localhost:8082/points/latest?limit=500&offset=0'
+const API_URL = getPageData("src/views/ChillerPlant.vue", "API_URL")
 
 /** State */
-const loading = ref(false)
-const error = ref(null)
-const points = ref([]) // raw array from API
+const loading = ref(getPageData("src/views/ChillerPlant.vue", "loading"))
+const error = ref(getPageData("src/views/ChillerPlant.vue", "error"))
+const points = ref(getPageData("src/views/ChillerPlant.vue", "points")) // raw array from API
 const mapByName = ref(Object.create(null)) // object_name -> point
-const lastUpdated = ref(null)
+const lastUpdated = ref(getPageData("src/views/ChillerPlant.vue", "lastUpdated"))
 
-const autoRefresh = ref(true)
-let timer = null
-const debug = ref(false) // flip to true to show the raw table
+const autoRefresh = ref(getPageData("src/views/ChillerPlant.vue", "autoRefresh"))
+let timer = getPageData("src/views/ChillerPlant.vue", "timer")
+const debug = ref(getPageData("src/views/ChillerPlant.vue", "debug")) // flip to true to show the raw table
 
 /** Helpers */
 function fmtDateTime(iso) {
