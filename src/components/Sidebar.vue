@@ -13,6 +13,9 @@
         </router-link>
       </section>
     </nav>
+    <div class="sidebar-footer-logo">
+      <img src="../assets/cavill_logo.png" alt="Cavill" />
+    </div>
     <div class="sidebar-bottom"><span class="sidebar-bottom-icon"><i class="fas fa-leaf" /></span><div><strong>Smarter spaces.</strong><small>A more sustainable campus.</small></div></div>
   </aside>
 </template>
@@ -204,6 +207,24 @@ nav section {
 .close-btn {
   display: none;
 }
+.sidebar-footer-logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 12px 16px 14px;
+}
+.sidebar-footer-logo img {
+  display: block;
+  width: auto;
+  height: 42px;
+  max-width: 120px;
+  object-fit: contain;
+}
+.collapsed .sidebar-footer-logo img {
+  height: 30px;
+  max-width: 36px;
+}
 .collapsed {
   width: 76px;
 }
@@ -262,6 +283,10 @@ nav section {
   }
   .collapsed .sidebar-bottom {
     margin: 0 18px;
+  }
+  .collapsed .sidebar-footer-logo img {
+    height: 42px;
+    max-width: 120px;
   }
 }
 </style>

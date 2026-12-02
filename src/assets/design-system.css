@@ -846,6 +846,19 @@ body .view-container .campus-overview > .overview-panel > .chart-module .top-kpi
   margin-top: 3px;
   line-height: 1.4;
 }
+body .view-container .campus-overview > .overview-panel > .chart-module {
+  padding: 0 !important;
+  margin: 0;
+  min-height: 0;
+}
+body .view-container .campus-overview > .overview-panel > .chart-module > .charts-grid {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0;
+  margin: 0;
+  min-height: 0;
+}
 body .view-container .campus-overview > .overview-panel > .chart-card,
 body .view-container .campus-overview > .overview-panel > .chart-module .chart-card {
   border: 1px solid var(--line) !important;
@@ -853,9 +866,19 @@ body .view-container .campus-overview > .overview-panel > .chart-module .chart-c
   border-radius: 9px !important;
   margin-top: auto !important;
   margin-bottom: 0;
+  min-height: 58px;
+  flex-shrink: 0;
+  justify-content: center;
 }
 body .view-container .campus-overview > .overview-panel > .chart-module .chart-card .card-header {
   margin-bottom: 0 !important;
+}
+body .view-container .campus-overview > .overview-panel > .chart-card h4,
+body .view-container .campus-overview > .overview-panel > .chart-module .chart-card h3 {
+  font-size: 14px !important;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
 }
 body .view-container .campus-overview > .tenant-overview-panel {
   grid-column: 1 / -1;
