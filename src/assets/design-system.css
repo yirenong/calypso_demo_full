@@ -1,6 +1,14 @@
 /* Calypso shared interface. Keep feature styles responsible for layout. */
 :root {
-  font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+  --font-ui: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+  --text-xs: .75rem;
+  --text-sm: .8125rem;
+  --text-body: .875rem;
+  --text-section: 1rem;
+  --text-title: 1.25rem;
+  --text-metric: 1.5rem;
+  --text-metric-compact: 1.375rem;
+  font-family: var(--font-ui);
   --surface-page: #f1f5f8;
   --surface: #fff;
   --surface-raised: #f6f8fb;
@@ -41,15 +49,16 @@ body.dark-mode {
   color-scheme: dark;
 }
 body {
-  font-family: 'Segoe UI',Inter,system-ui,-apple-system,sans-serif;
+  font-family: var(--font-ui);
   background: var(--surface-page);
   color: var(--text);
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 button,input,select,textarea {
   font-family: inherit;
+  font-size: var(--text-body);
 }
 button,a,input,select,textarea {
   -webkit-tap-highlight-color: transparent;
@@ -97,11 +106,22 @@ body .view-container :is(h1,h2,h3,h4) {
   line-height: 1.3;
   letter-spacing: -.025em;
 }
+body .view-container > * {
+  font-family: var(--font-ui)!important;
+  font-size: var(--text-body);
+}
+body .view-container :is(h1,h2,h3,h4,h5,h6) {
+  font-size: var(--text-section)!important;
+  font-weight: 600;
+}
+body .view-container :is(h1,.page-title,.page>header>h2) {
+  font-size: var(--text-title)!important;
+}
 body .view-container :is(h1,.page-title) {
   font-weight: 650!important;
 }
 body .view-container .page-title {
-  font-size: 1.5rem!important;
+  font-size: var(--text-title)!important;
 }
 body .view-container :is(.page-header,.page>header) {
   margin-bottom: 24px!important;
@@ -109,7 +129,7 @@ body .view-container :is(.page-header,.page>header) {
 }
 body .view-container :is(.breadcrumb,.page>header>nav) {
   color: var(--text-muted)!important;
-  font-size: 12px!important;
+  font-size: var(--text-xs)!important;
   font-weight: 400;
   line-height: 1.7;
 }
@@ -120,7 +140,7 @@ body .view-container :is(.meta-strip,.intro) {
   border: 0!important;
 }
 body .view-container :is(.meta-strip h1,.intro h1) {
-  font-size: clamp(1.25rem,2vw,1.65rem)!important;
+  font-size: var(--text-title)!important;
   margin: 10px 0 6px!important;
   letter-spacing: -.035em;
 }
@@ -128,7 +148,7 @@ body .view-container :is(.subtitle,.intro p,.note,.muted,.kpi-sub,.kpi-unit,.ov-
   color: var(--text-muted)!important;
 }
 body .view-container :is(.subtitle,.intro p,.note) {
-  font-size: 14px!important;
+  font-size: var(--text-body)!important;
   line-height: 1.65;
 }
 body .view-container :is(.badge,.section-chip) {
@@ -178,27 +198,27 @@ body .view-container .column :is(.kpi-card-wrapper,.chart-module .kpi) {
 body .view-container :is(.kpi-grid,.kpi-grid-2,.ov-kpis,.tenant-kpi-grid) {
   gap: 16px!important;
 }
-body .view-container :is(.kpi-number,.kpi-value,.ov-kpi-val) {
+body .view-container :is(.kpi-number,.kpi-value,.ov-kpi-val,.total-value,.total-val,.value-display,.dashboard-card .value) {
   color: var(--text)!important;
-  font-size: clamp(1.7rem,2.3vw,2.5rem)!important;
-  letter-spacing: -.05em;
+  font-size: var(--text-metric)!important;
+  letter-spacing: -.025em;
   font-weight: 650!important;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   margin-top: 16px;
 }
 body .view-container :is(.kpi-title,.kpi-label,.ov-kpi-label) {
-  font-size: 13px!important;
+  font-size: var(--text-sm)!important;
   font-weight: 500!important;
   line-height: 1.4;
 }
 body .view-container :is(.kpi-sub,.kpi-unit,.ov-kpi-sub) {
-  font-size: 12px!important;
+  font-size: var(--text-xs)!important;
   line-height: 1.6;
   margin-top: 7px;
 }
-body .view-container .kpi-value small {
-  font-size: 13px;
+body .view-container :is(.kpi-value,.ov-kpi-val,.total-value,.total-val) small {
+  font-size: var(--text-xs)!important;
   color: var(--text-muted);
   letter-spacing: 0;
   font-weight: 400;
@@ -212,7 +232,7 @@ body .view-container :is(.section-header,.card-header,.ov-card-head,.card-head-r
   gap: 12px;
 }
 body .view-container :is(.card-header h3,.section-title h3,.ov-card-head h3,.heading h3) {
-  font-size: 15px!important;
+  font-size: var(--text-section)!important;
   font-weight: 600!important;
 }
 body .view-container .section-title {
@@ -237,7 +257,7 @@ body .view-container :is(.view-tab-nav,.tab-nav,.sub-tab-nav)>button {
   padding: 9px 15px!important;
   background: transparent!important;
   color: var(--text-muted)!important;
-  font-size: 14px!important;
+  font-size: var(--text-body)!important;
   font-weight: 500!important;
   line-height: 1.4;
   min-height: 38px;
@@ -259,7 +279,7 @@ body .view-container :is(.chip,.gran-btn,.ov-chip,.icon-btn,.modal-btn,.bai-moda
   border-radius: 8px!important;
   min-height: 36px;
   padding: 7px 12px;
-  font-size: 13px!important;
+  font-size: var(--text-sm)!important;
   font-weight: 500!important;
   box-shadow: none!important;
 }
@@ -295,7 +315,7 @@ body .view-container :is(input:not([type=checkbox]):not([type=radio]):not([type=
   border-radius: 8px!important;
   padding: 9px 12px;
   min-height: 38px;
-  font-size: 14px!important;
+  font-size: var(--text-body)!important;
   line-height: 1.4;
 }
 body .view-container :is(input,textarea)::placeholder {
@@ -314,7 +334,7 @@ body .view-container option {
   color: var(--text);
 }
 body .view-container :is(label,legend) {
-  font-size: 14px;
+  font-size: var(--text-body);
   line-height: 1.5;
 }
 body .view-container :is(.table-wrap,.table-container) {
@@ -327,14 +347,14 @@ body .view-container table {
   width: 100%;
   border-collapse: collapse!important;
   color: var(--text)!important;
-  font-size: 13px!important;
+  font-size: var(--text-sm)!important;
   background: var(--surface)!important;
 }
 body .view-container thead th {
   background: var(--surface-raised)!important;
   color: var(--text-muted)!important;
   font-weight: 600!important;
-  font-size: 12px!important;
+  font-size: var(--text-xs)!important;
   padding: 13px 16px!important;
   border-bottom: 1px solid var(--line)!important;
   text-transform: none;
@@ -422,7 +442,7 @@ body .app-header :is(.hamburger-menu,.header-icon):hover {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 .header-context strong {
@@ -458,7 +478,7 @@ body .app-header .user-menu {
 }
 .account-label {
   padding: 2px 3px 12px;
-  font-size: 14px;
+  font-size: var(--text-body);
   color: var(--text);
   text-transform: capitalize;
 }
@@ -490,13 +510,13 @@ body .app-header .logout-btn {
   margin-bottom: 8px;
 }
 .workspace-intro h1 {
-  font-size: 30px;
+  font-size: var(--text-title);
   font-weight: 650;
   letter-spacing: -1.2px;
   margin-bottom: 8px;
 }
 .workspace-intro p {
-  font-size: 14px;
+  font-size: var(--text-body);
   color: var(--text-muted);
 }
 .workspace-tag {
@@ -507,7 +527,7 @@ body .app-header .logout-btn {
   background: var(--surface);
   padding: 9px 12px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -581,10 +601,10 @@ body .app-header .logout-btn {
     margin-bottom: 24px;
   }
   .workspace-intro h1 {
-    font-size: 26px;
+    font-size: var(--text-title);
   }
   .header-context {
-    font-size: 12px;
+    font-size: var(--text-xs);
     gap: 8px;
   }
   .header-context>span {
@@ -619,7 +639,7 @@ body .app-header .logout-btn {
   body .view-container :is(.tab-nav,.sub-tab-nav,.view-tab-nav)>button {
     flex: 0 0 auto;
     padding: 8px 11px!important;
-    font-size: 13px!important;
+    font-size: var(--text-sm)!important;
   }
   .workspace-footer {
     gap: 16px;
@@ -666,7 +686,7 @@ body .view-container :is(.total-title,.total-units,.total-sub,.total-value small
   color: var(--text-muted)!important;
 }
 body .view-container .total-val {
-  font-size: 1.8rem;
+  font-size: var(--text-metric);
   font-weight: 650;
   letter-spacing: -.04em;
   margin-top: 12px;
@@ -691,7 +711,7 @@ body .view-container :is(.back-btn,.ghost-btn) {
   border: 1px solid var(--line)!important;
   border-radius: 8px;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 body .view-container .trend-point-page .header {
   flex-wrap: wrap;
@@ -747,10 +767,10 @@ body .view-container .column .card-head-row {
 }
 /* Keep the data and controls comfortably readable at every viewport. */
 body .view-container :is(.kpi-title,.kpi-label,.ov-kpi-label) {
-  font-size: 14px!important;
+  font-size: var(--text-body)!important;
 }
 body .view-container table {
-  font-size: 14px!important;
+  font-size: var(--text-body)!important;
 }
 body .view-container :is(.top-kpi-row .kpi-card,.kpi-card) {
   background: var(--surface-raised)!important;
@@ -827,7 +847,7 @@ body .view-container .campus-overview > .overview-panel > .chart-module .top-kpi
 }
 body .view-container .campus-overview > .overview-panel > .kpi-grid-2 :is(.kpi-number, .kpi-value),
 body .view-container .campus-overview > .overview-panel > .chart-module .top-kpi-row .kpi-value {
-  font-size: 1.4rem !important;
+  font-size: var(--text-metric-compact) !important;
   line-height: 1.2;
   margin-top: 6px;
   margin-bottom: 0;
@@ -836,13 +856,13 @@ body .view-container .campus-overview > .overview-panel > .chart-module .top-kpi
 }
 body .view-container .campus-overview > .overview-panel > .kpi-grid-2 .kpi-title,
 body .view-container .campus-overview > .overview-panel > .chart-module .top-kpi-row .kpi-title {
-  font-size: 13px !important;
+  font-size: var(--text-sm) !important;
   margin-bottom: 0;
   flex-wrap: wrap;
 }
 body .view-container .campus-overview > .overview-panel > .kpi-grid-2 :is(.kpi-unit, .kpi-sub),
 body .view-container .campus-overview > .overview-panel > .chart-module .top-kpi-row .kpi-sub {
-  font-size: 12px !important;
+  font-size: var(--text-xs) !important;
   margin-top: 3px;
   line-height: 1.4;
 }
@@ -875,7 +895,7 @@ body .view-container .campus-overview > .overview-panel > .chart-module .chart-c
 }
 body .view-container .campus-overview > .overview-panel > .chart-card h4,
 body .view-container .campus-overview > .overview-panel > .chart-module .chart-card h3 {
-  font-size: 14px !important;
+  font-size: var(--text-section) !important;
   font-weight: 600;
   line-height: 1.4;
   margin: 0;
@@ -887,7 +907,7 @@ body .view-container .campus-overview > .tenant-overview-panel {
   margin-bottom: 22px;
 }
 .workspace-intro h1 {
-  font-size: 26px;
+  font-size: var(--text-title);
   margin-bottom: 5px;
 }
 @media (max-width: 760px) {
@@ -920,7 +940,7 @@ body .view-container .campus-overview > .tenant-overview-panel {
   border-radius: 8px;
   background: var(--accent);
   color: var(--surface-page);
-  font-size: 14px;
+  font-size: var(--text-body);
   font-weight: 650;
   line-height: 1.4;
   white-space: nowrap;

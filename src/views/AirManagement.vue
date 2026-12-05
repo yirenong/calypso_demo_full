@@ -23,7 +23,7 @@
             <div class="overview-header">
                 <div class="ov-left">
                     <span class="badge">Airside (Hourly)</span>
-                    <h1 class="ov-title">{{ currentSubTab }} — Overview</h1>
+                    <h1 class="ov-title">Campus — Overview</h1>
                     <p class="ov-sub">
                         Topic:
                         <code>bms/calculations/hourly{{ period === 'afterhours' ? '/afterhours' : '' }}/airside</code>
@@ -121,7 +121,7 @@
 <script setup>
 import { getPageData } from "../../calypso-project-data.js"
 
-import { ref, watch, computed, onMounted, onActivated } from 'vue'
+import { ref, computed, onMounted, onActivated } from 'vue'
 import LineChartCard from '../components/LineChartCard.vue'
 import { useMqtt } from '../composables/useMqtt'
 
@@ -132,11 +132,8 @@ const { ensureConnected, getHourly } = useMqtt()
 onMounted(() => ensureConnected())
 onActivated(() => ensureConnected())
 
-/* Tabs / Campus (cosmetic) */
+/* Tabs */
 const currentTab = ref(getPageData("src/views/AirManagement.vue", "currentTab"))
-const campusTabs = getPageData("src/views/AirManagement.vue", "campusTabs")
-const currentSubTab = ref(campusTabs[0])
-watch(currentTab, t => { if (t !== 'download') currentSubTab.value = campusTabs[0] })
 
 /* Period toggle */
 const period = ref(getPageData("src/views/AirManagement.vue", "period")) // 'business' | 'afterhours'

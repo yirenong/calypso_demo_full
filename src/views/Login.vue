@@ -174,7 +174,7 @@ function onForgot() {
   background: #0e1929;
   color: #e8f0fa;
   overflow: auto;
-  font-family: 'Segoe UI',system-ui,sans-serif;
+  font-family: var(--font-ui);
 }
 .login-story {
   position: relative;
@@ -226,9 +226,9 @@ function onForgot() {
   margin-bottom: 22px;
 }
 .story-content h2 {
-  font-size: clamp(30px,3.5vw,52px);
+  font-size: var(--text-metric);
   font-weight: 500;
-  letter-spacing: -2px;
+  letter-spacing: -.025em;
   line-height: 1.16;
   margin: 0 0 22px;
   color: #edf5fa;
@@ -315,8 +315,8 @@ function onForgot() {
 .title {
   margin: 0;
   font-weight: 550;
-  font-size: 30px;
-  letter-spacing: -1px;
+  font-size: var(--text-title);
+  letter-spacing: -.025em;
   line-height: 1.3;
   color: #edf5fa;
 }
@@ -491,7 +491,7 @@ function onForgot() {
     padding: 36px 28px;
   }
   .story-content h2 {
-    font-size: 34px;
+    font-size: var(--text-metric);
   }
   .story-content {
     margin-top: 85px;
@@ -529,8 +529,8 @@ function onForgot() {
     margin-bottom: 12px;
   }
   .story-content h2 {
-    font-size: 31px;
-    letter-spacing: -1px;
+    font-size: var(--text-metric);
+    letter-spacing: -.025em;
     margin-bottom: 12px;
   }
   .story-content>p:last-of-type {
@@ -552,7 +552,7 @@ function onForgot() {
     margin-bottom: 20px;
   }
   .title {
-    font-size: 26px;
+    font-size: var(--text-title);
   }
   .login-kicker {
     display: none;
